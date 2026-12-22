@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8" />
-  <title>Orange Card v16.10 - 残像トレーニング記録</title>
+  <title>Orange Card - 残像トレーニング記録</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0f1115">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -33,7 +33,8 @@
     }
 
     /* ===== TOPBAR ===== */
-    .topbar { background: #11141b; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+    .topbar { background: #11141b; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10;
+              padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
     .topbar-inner { max-width: 1100px; margin: 0 auto; padding: 0.75rem 1rem; display: flex; gap: 1rem; align-items: center; justify-content: space-between; }
     .brand { font-weight: 900; font-size: 1.1rem; }
     .nav { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
@@ -42,7 +43,8 @@
     .tab.active { border-color: transparent; background: var(--accent); color: #111; font-weight: 850; }
 
     /* ===== CONTAINER ===== */
-    .container { max-width: 1100px; margin: 0 auto; padding: 1rem; }
+    .container { max-width: 1100px; margin: 0 auto;
+                 padding: 1rem calc(1rem + env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left)); }
     .view.hidden { display: none !important; }
     .title { font-size: 1.35rem; margin: 0.2rem 0 1rem; font-weight: 700; }
     h2 { font-size: 1.1rem; margin: 0 0 0.75rem; font-weight: 700; }
@@ -89,7 +91,8 @@
     .timer { font-size: 2.2rem; font-weight: 1000; margin: 0.5rem 0 1rem; color: var(--accent); }
 
     /* ===== SHARPNESS OVERLAY ===== */
-    .sharpness-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.95); display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 99997; visibility: hidden; opacity: 0; transition: all 0.15s ease; overflow-y: auto; }
+    .sharpness-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.95); display: flex; align-items: center; justify-content: center;
+                         padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(1rem + env(safe-area-inset-bottom)); z-index: 99997; visibility: hidden; opacity: 0; transition: all 0.15s ease; overflow-y: auto; }
     .sharpness-overlay.show { visibility: visible !important; opacity: 1 !important; }
     .sharpness-overlay.hidden { visibility: hidden !important; opacity: 0 !important; pointer-events: none; }
     .sharpness-inner { text-align: center; max-width: 560px; width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1.5rem; z-index: 100000; }
@@ -170,7 +173,7 @@
     .set-indicator { color: var(--accent); font-weight: 800; font-size: 0.9rem; margin-top: 0.6rem; }
 
     /* ===== OVERLAY CONTROLS ===== */
-    .overlay-cancel { position: absolute; top: 1rem; right: 1rem; z-index: 30; background: transparent; border: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; padding: 0.4rem 0.75rem; border-radius: 999px; font-weight: 600; }
+    .overlay-cancel { position: fixed; top: calc(1rem + env(safe-area-inset-top)); right: calc(1rem + env(safe-area-inset-right)); z-index: 30; background: transparent; border: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; padding: 0.4rem 0.75rem; border-radius: 999px; font-weight: 600; }
     .overlay-cancel:hover { background: rgba(255,255,255,0.08); transform: none; }
     .overlay-actions { display: flex; gap: 0.6rem; justify-content: center; margin-top: 1.25rem; flex-wrap: wrap; }
     .note-input { width: 100%; padding: 0.6rem 0.7rem; border-radius: 10px; border: 1px solid var(--line); background: #0d0f14; color: var(--text); font-size: 0.9rem; }
@@ -203,10 +206,12 @@
     }
 
     /* ===== v16: フェーズ画面 ===== */
-    .phase { position: fixed; inset: 0; background: #000; z-index: 99990; visibility: hidden; opacity: 0; transition: opacity 0.25s ease; display: flex; align-items: center; justify-content: center; padding: 1.25rem; }
+    .phase { position: fixed; inset: 0; background: #000; z-index: 99990; visibility: hidden; opacity: 0; transition: opacity 0.25s ease; display: flex; align-items: flex-start; justify-content: center; overflow-y: auto;
+             padding: calc(1.25rem + env(safe-area-inset-top)) calc(1.25rem + env(safe-area-inset-right)) calc(1.25rem + env(safe-area-inset-bottom)) calc(1.25rem + env(safe-area-inset-left)); }
     .phase.show { visibility: visible; opacity: 1; }
     .phase.instant { transition: none !important; }
-    .phase-inner { width: 100%; max-width: 640px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1.1rem; }
+    /* margin: auto なら、収まるときは中央に、はみ出すときは上から並んでスクロールできる */
+    .phase-inner { margin: auto; width: 100%; max-width: 640px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1.1rem; }
     .phase-step { font-size: 0.8rem; color: var(--muted); letter-spacing: 0.08em; }
     .phase-title { font-size: 1.25rem; font-weight: 800; color: var(--accent); line-height: 1.5; }
     .phase-body { font-size: 0.95rem; color: var(--text); line-height: 1.8; }
@@ -216,6 +221,10 @@
     .phase-purpose b { color: #a9c8fb; }
     .phase-purpose .lbl { display: inline-block; border: 1px solid #3d5a80; color: #8ab4f8; border-radius: 4px;
                           font-size: 0.68rem; padding: 0.05rem 0.32rem; margin-right: 0.4rem; vertical-align: 1px; }
+    @media (max-height: 480px) {
+      .phase-inner { gap: 0.45rem; }
+      .phase-purpose, #observeHint { display: none; }
+    }
     .colorword { background: rgba(255,152,0,0.1); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.8rem; font-size: 0.95rem; color: var(--accent); }
 
     /* 傍観フェーズ：画面は真っ黒のまま、どこを触っても記録 */
@@ -226,13 +235,15 @@
                     -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
     .watch-screen * { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; pointer-events: none; }
     .watch-screen.show { visibility: visible; opacity: 1; }
-    .watch-note { position: absolute; left: 0; right: 0; bottom: 2.2rem; text-align: center; color: #3a3f4a; font-size: 0.85rem; line-height: 1.8; padding: 0 1.5rem; }
+    .watch-note { position: absolute; left: 0; right: 0; bottom: calc(2.2rem + env(safe-area-inset-bottom)); text-align: center; color: #3a3f4a; font-size: 0.85rem; line-height: 1.8; padding: 0 1.5rem; }
     .watch-count { position: absolute; left: 0; right: 0; top: 45%; text-align: center; color: #23262e; font-size: 3.5rem; font-weight: 900; }
 
     /* ===== v16: バージョン表示と更新のお知らせ ===== */
     .ver { font-size: 0.7rem; color: var(--muted); font-weight: 600; margin-left: 0.45rem; letter-spacing: 0.02em; }
-    .updbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 99995; background: var(--accent); color: #111;
-              padding: 0.7rem 1rem; display: none; align-items: center; justify-content: center; gap: 0.75rem;
+    /* 練習中の画面（z-index 99990〜）より下に置く。上に出すと、暗い画面でオレンジに光り、
+       目を閉じて触ったときに再読み込みが押されてその回が消える */
+    .updbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000; background: var(--accent); color: #111;
+              padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom)); display: none; align-items: center; justify-content: center; gap: 0.75rem;
               flex-wrap: wrap; font-weight: 700; font-size: 0.9rem; box-shadow: 0 -4px 20px rgba(0,0,0,0.5); }
     .updbar.show { display: flex; }
     .updbar button { background: #111; color: var(--accent); padding: 0.4rem 0.9rem; font-size: 0.85rem; }
@@ -479,7 +490,7 @@
           <div class="phase-step">準備</div>
           <div class="phase-title">目を閉じて、5秒待ってください</div>
           <div class="phase-body" id="envCount">5</div>
-          <div class="phase-hint">まぶたの裏が、いま何色に見えているかを見ます。</div>
+          <div class="phase-hint">まぶたの裏が、いま何色に見えているかを見ます。<span id="envCueHint"></span></div>
           <div class="phase-purpose"><span class="lbl">目的</span>部屋が明るすぎないかを確かめます。<b>まぶたは赤い光をよく通す</b>ので、明るい部屋だとカードを見なくてもオレンジが見えてしまいます。</div>
           <div id="envAsk" style="display:none;width:100%;">
             <div class="phase-body" style="margin-bottom:0.8rem;">まぶたの裏は、どちらに近かったですか？</div>
@@ -548,7 +559,7 @@
 
       <!-- ---------- 記録 ---------- -->
       <div id="phRecord" class="sharpness-overlay">
-        <div class="sharpness-inner" style="max-height:92vh;overflow-y:auto;">
+        <div class="sharpness-inner" style="max-height:min(92vh, 100%);overflow-y:auto;">
           <div class="sharpness-title">記録</div>
 
           <div class="field">
@@ -1054,6 +1065,7 @@
           <label>セット間の休憩
             <select id="optRestSec">
               <option value="0">なし</option>
+              <option value="5">5秒</option>
               <option value="10">10秒</option>
               <option value="20" selected>20秒</option>
               <option value="30">30秒</option>
@@ -1221,9 +1233,6 @@
     <button type="button" onclick="location.reload()">再読み込み</button>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
-  <script defer src="https://accounts.google.com/gsi/client"></script>
-
   <script>
     "use strict";
 
@@ -1253,8 +1262,8 @@
     function el(id) { return document.getElementById(id); }
 
     // ===== 初期化 =====
-    window.addEventListener("load", initApp);
-
+    // initApp はこのスクリプトの最後で呼ぶ。
+    // load を待つと、Google のファイルが応答しないあいだ、タブも設定も動かなくなる
     function step(name, fn) { try { fn(); } catch (e) { console.error("初期化に失敗:", name, e); } }
 
     function initApp() {
@@ -1273,19 +1282,69 @@
       step("version", renderVersion);
       step("rescued", noticeRescued);
       step("howto", wireHowto);
-      step("chartCheck", warnIfChartMissing);
-      waitForGoogleIdentity().then(initGoogleIdentity);
+      step("chart", loadChart);
+      step("google", loadGoogleIdentity);
+      step("storage", watchOtherTabs);
+    }
+
+    // 外部のファイルは画面とは別に読み込む。届かなくても練習と記録は使える
+    function loadScript(src, onload, onerror) {
+      const t = document.createElement("script");
+      t.src = src; t.async = true; t.onload = onload; t.onerror = onerror;
+      document.head.appendChild(t);
+    }
+
+    function loadChart() {
+      loadScript("https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js", updatePosHoldChart, warnIfChartMissing);
+    }
+
+    function loadGoogleIdentity() {
+      const fail = () => { if (!tokenClient) setDriveStatus("Googleのライブラリを読み込めませんでした", "err"); };
+      const slow = setTimeout(fail, 10000);   // 知らせるだけ。あとから届けば、そのまま使える
+      loadScript("https://accounts.google.com/gsi/client", () => {
+        clearTimeout(slow);
+        if (!window.google?.accounts?.oauth2) { fail(); return; }
+        if (!driveEnabled()) setDriveStatus("未接続");
+        initGoogleIdentity();
+      }, () => { clearTimeout(slow); fail(); });
+    }
+
+    // 別のタブで記録・削除されたら、こちらの表示にも反映する
+    function watchOtherTabs() {
+      window.addEventListener("storage", e => {
+        if (e.key !== null && ![KEY_V16, KEY_V15, "ocDeletedIds"].includes(e.key)) return;
+        pullFromStorage();
+        refreshDashboard();
+        if (!el("analysis").classList.contains("hidden")) refreshAnalysis();
+      });
     }
 
     // =====================================================================
     // バージョンと更新
     // =====================================================================
-    const APP_VERSION = "16.11";
+    const APP_VERSION = "16.12";
     // 同期ファイルの版。v16.11 で円の外と内の色（seenBg / seenCircle）を足したので 17 に上げた。
     // v16.10 以前の端末は 16 より大きいファイルを上書きしないので、新しい項目を剥ぎ取られずに済む
     const FILE_SCHEMA = 17;
 
     const CHANGELOG = [
+      { v: "16.12", date: "2026-12-22", items: [
+        "全削除のあとにバックアップから復元した記録が、次の同期でまた消えていた問題を直しました",
+        "タブを2つ開いて記録すると、片方の記録が消えていた問題を直しました",
+        "更新のお知らせが、練習中の画面に重なって光らないようにしました。目を閉じて触ったときに再読み込みされ、その回が消えることがありました",
+        "オフラインや同期の途中で全削除したとき、反映できていないのに「同期にも反映しました」と出ていたのを直しました",
+        "Googleの許可に20秒以上かかると、接続できていても「接続できませんでした」と出て同期が始まらなかった問題を直しました",
+        "接続を待っているあいだに接続を解除すると、以後の同期が止まっていた問題を直しました",
+        "同期の途中で保存した記録が、次のきっかけまで送られなかった問題を直しました",
+        "Googleのファイルやグラフ用のファイルが届かなくても、画面がすぐ動くようにしました",
+        "練習中に画面を一度離れると、戻ったあとに画面が自動で消えることがあった問題を直しました",
+        "脱力の有無が、同じ日ならどの端末でも同じになるようにしました（端末ごとに決めていたため、スマホとPCで食い違っていました）",
+        "正色に数えなかった回が「正色が見えていた時間」に入っていたのを直しました",
+        "カードを出さない回の表、設定の空欄、バックアップのファイル名の日付、判定の説明文の間違いを直しました",
+        "準備の5秒が終わったときに、合図の音を鳴らすようにしました",
+        "スマホの横向きで練習画面の上下が切れないようにしました",
+        "iPhoneでホーム画面から開いたとき、見出しや「中止」が時計に重ならないように余白を足しました"
+      ]},
       { v: "16.11", date: "2026-11-07", items: [
         "記録で、見えた色を「円の外側」と「円の内側」に分けて聞くようにしました。青い円の補色はオレンジ〜黄色に見えるため、「オレンジが見えた」だけでは正色と区別できていませんでした",
         "外と内の色が入れ替わった配色（ふつうの補色の残像）は、正色に数えないようにしました。記録のあとに、どう判定したかを表示します",
@@ -1474,8 +1533,9 @@
       window.addEventListener("resize", () => applyCardSize());
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState !== "visible") return;
-        if (isRunning) { if (!wakeLock) requestWakeLock(); }
-        else scheduleSync(500);
+        // 画面が隠れるとブラウザが解除する。変数は残るので、解除済みかどうかまで見る
+        if (wantAwake && (!wakeLock || wakeLock.released)) requestWakeLock();
+        if (!isRunning) scheduleSync(500);
       });
     }
 
@@ -1491,18 +1551,6 @@
           if (name === "dashboard") refreshDashboard();
           if (name === "analysis") refreshAnalysis();
         };
-      });
-    }
-
-    function waitForGoogleIdentity(timeout = 10000) {
-      return new Promise(resolve => {
-        const start = Date.now();
-        const check = () => {
-          if (window.google?.accounts?.oauth2) resolve(true);
-          else if (Date.now() - start > timeout) { setDriveStatus("Googleのライブラリを読み込めませんでした", "err"); resolve(false); }
-          else setTimeout(check, 200);
-        };
-        check();
       });
     }
 
@@ -1761,7 +1809,25 @@
 
     function byTime(a, b) { return new Date(a.timestamp) - new Date(b.timestamp); }
 
+    // 端末に保存されている分を、手元に合流させる。
+    // タブを2つ開いていると、手元の一覧は相手のタブが足した記録を知らない。
+    // そのまま書くと、後から保存したほうが相手の記録を消してしまう
+    function pullFromStorage() {
+      deletedIds = new Set([...readTombstones(), ...deletedIds]);
+      const incoming = [];
+      const read = (key, normalize) => {
+        try {
+          const raw = JSON.parse(localStorage.getItem(key) || "[]");
+          if (Array.isArray(raw)) incoming.push(...raw.map(normalize).filter(Boolean));
+        } catch (e) {}
+      };
+      read(KEY_V16, normalizeV16);
+      read(KEY_V15, normalizeAny);
+      mergeAll(incoming);
+    }
+
     function persistSessions() {
+      pullFromStorage();
       try {
         localStorage.setItem(KEY_V16, JSON.stringify(sessions));
         // 旧データの読み込みに失敗していた場合、空配列で上書きして消してしまわない
@@ -1791,27 +1857,60 @@
     let deletedIds = new Set();
     const MAX_TOMBSTONES = 5000;
 
-    function loadTombstones() {
+    function readIdList(key) {
       try {
-        const raw = JSON.parse(localStorage.getItem("ocDeletedIds") || "[]");
-        deletedIds = new Set(Array.isArray(raw) ? raw.filter(x => typeof x === "string") : []);
-      } catch (e) { deletedIds = new Set(); }
+        const raw = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(raw) ? raw.filter(x => typeof x === "string") : [];
+      } catch (e) { return []; }
     }
-    function persistTombstones() {
-      const arr = [...deletedIds].slice(-MAX_TOMBSTONES);
+    function readTombstones() { return readIdList("ocDeletedIds"); }
+    function loadTombstones() { deletedIds = new Set(readTombstones()); }
+    // 印は増えるだけ。別のタブが付けた印を消さないように、保存済みの分と合わせて書く
+    function addTombstones(ids) {
+      const arr = [...new Set([...readTombstones(), ...deletedIds, ...ids.filter(Boolean)])].slice(-MAX_TOMBSTONES);
       deletedIds = new Set(arr);
       try { localStorage.setItem("ocDeletedIds", JSON.stringify(arr)); } catch (e) {}
     }
-    function addTombstones(ids) { ids.forEach(id => { if (id) deletedIds.add(id); }); persistTombstones(); }
-    function clearTombstones(ids) { ids.forEach(id => deletedIds.delete(id)); persistTombstones(); }
+
+    // ===== 消した記録の復元 =====
+    // 以前は、読み込んだ記録の「削除の印」を手元だけ外していた。
+    // 印は同期先にも残っているので、次の同期で戻ってきて、復元した記録がまた消えていた。
+    // 印はそのままにして、復元した記録のほうに新しい id を振る（x → x~r1）。
+    // 番号は決まった順に選ぶので、同じファイルを何度読み込んでも二重には増えない
+    const KEY_RESTORED = "ocRestorePending";
+
+    function restoredId(id) {
+      if (!deletedIds.has(id)) return id;
+      const base = id.replace(/~r\d+$/, "");
+      let k = 1;
+      while (deletedIds.has(`${base}~r${k}`)) k++;
+      return `${base}~r${k}`;
+    }
+
+    // 手動で読み込んだ記録。同期先にだけ削除の印があることもあるので、次の同期が済むまで id を覚えておく
+    function importRecords(list) {
+      const recs = list.map(s => ({ ...s, id: restoredId(s.id) }));
+      const pending = new Set([...readIdList(KEY_RESTORED), ...recs.map(s => s.id)]);
+      try { localStorage.setItem(KEY_RESTORED, JSON.stringify([...pending])); } catch (e) {}
+      mergeAll(recs);
+    }
+
+    // 同期先の削除の印を取り込む。手動で復元したばかりの記録は消さずに id を振り直す
+    function applyRemoteTombstones(ids) {
+      pullFromStorage();
+      const pending = new Set(readIdList(KEY_RESTORED));
+      if (ids.length) addTombstones(ids);
+      const keep = s => (pending.has(s.id) ? { ...s, id: restoredId(s.id) } : s);
+      sessions = sessions.map(keep);
+      legacySessions = legacySessions.map(keep);
+    }
 
     // ===== 計測の設定 =====
     const TARGET_ANGLE_DEG = 10;   // 目に映る大きさ（約100mmを50cmで見たときと同じ）
     const CREDIT_CARD_MM = 85.6;   // 実寸合わせの基準
 
     function optTimerDisplay() {
-      const v = localStorage.getItem("ocTimerDisplay");
-      return (v === "gauge" || v === "none") ? v : "numbers";
+      return localStorage.getItem("ocTimerDisplay") === "none" ? "none" : "gauge";
     }
     function optViewDistCm() { return parseInt(localStorage.getItem("ocViewDistCm") ?? "50", 10) || 50; }
     function optPxPerMm() { const v = parseFloat(localStorage.getItem("ocPxPerMm") || "0"); return v > 0 ? v : null; }
@@ -1841,12 +1940,15 @@
       const distMm = optViewDistCm() * 10;
       let wPx = 2 * distMm * Math.tan((TARGET_ANGLE_DEG / 2) * Math.PI / 180) * pxPerMm;
       let hPx = wPx * CARD_ASPECT;
-      const scale = Math.min(1, (window.innerWidth * 0.92) / wPx, (window.innerHeight * 0.72) / hPx);
+      const scale = Math.min(1, (window.innerWidth * 0.92) / wPx, (window.innerHeight * (isShortScreen() ? 0.45 : 0.72)) / hPx);
       wPx *= scale; hPx *= scale;
       const widthMm = wPx / pxPerMm;
       const angle = 2 * Math.atan((widthMm / 2) / distMm) * 180 / Math.PI;
       return { wPx, hPx, widthMm, angle, clamped: scale < 1 };
     }
+
+    // スマホの横向き。カードを小さくしないと、説明や残り時間が画面の外に出る（CSS の max-height: 480px と同じ境目）
+    function isShortScreen() { return window.innerHeight <= 480; }
 
     const CARD_ASPECT = 0.75;   // 実物のオレンジカードと同じ横長 4:3
 
@@ -1854,7 +1956,7 @@
     // （以前は 80vw × 60vh だったため、スマホでは縦長になり、
     //   円の比率も較正の有無で 64% と 33% ほど違っていた）
     function fallbackCardGeometry() {
-      const wPx = Math.min(window.innerWidth * 0.86, (window.innerHeight * 0.62) / CARD_ASPECT, 620);
+      const wPx = Math.min(window.innerWidth * 0.86, (window.innerHeight * (isShortScreen() ? 0.45 : 0.62)) / CARD_ASPECT, 620);
       return { wPx, hPx: wPx * CARD_ASPECT };
     }
 
@@ -1917,29 +2019,28 @@
       return { trialKind: "normal", cardColor: "orange" };
     }
 
-    // 脱力の有無は日ごとに決める。自分で決めると、やる気のある日に偏って比較にならない
+    // 脱力の有無は日ごとに決める。自分で決めると、やる気のある日に偏って比較にならない。
+    // 端末ごとにくじを引くと、スマホとPCで同じ日の割り当てが食い違う。
+    // 日付から決まる乱数にして、どの端末でも同じ日は同じにする
     function relaxAssignedToday() {
       if (!optRelaxAuto()) return true;
-      const d = new Date(); d.setHours(0, 0, 0, 0);
-      const key = "ocRelaxDay:" + d.getTime();
-      let v = localStorage.getItem(key);
-      if (v === null) {
-        v = Math.random() < 0.5 ? "1" : "0";
-        localStorage.setItem(key, v);
-        pruneRelaxDays(d.getTime());
-      }
-      return v === "1";
+      return relaxForDay(new Date());
     }
 
-    // 割り当ての履歴は記録側にも残るので、鍵は直近90日分だけ持っておけば足りる
-    function pruneRelaxDays(todayMs) {
-      const cutoff = todayMs - 90 * 86400000;
-      const drop = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith("ocRelaxDay:") && Number(k.slice(11)) < cutoff) drop.push(k);
-      }
-      drop.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+    // 4日をひと区切りにして、必ず「あり」2日・「なし」2日にする（並び方だけが乱数）。
+    // 1日ずつ独立に決めると、同じ条件が2週間続くこともあり、比べられなくなる
+    const RELAX_ORDERS = ["1100", "1010", "1001", "0110", "0101", "0011"];
+    function relaxForDay(d) {
+      const day = Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+      let h = Math.imul(Math.floor(day / 4) ^ 0x5bd1e995, 0x9e3779b1);
+      h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+      h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+      return RELAX_ORDERS[((h ^ (h >>> 16)) >>> 0) % 6][day % 4] === "1";
+    }
+
+    function localDateKey(d) {
+      const z = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
     }
 
     // 「足場をつくる時間」だけが露出時間だと誤解されないように、合計を出す
@@ -1983,6 +2084,7 @@
       el("envAsk").style.display = "none";
       setText("envCount", ENV_SEC);
       setText("envWarn", "");
+      setText("envCueHint", optCueOn() ? "合図が鳴ったら目を開けてください。" : "");
       el("envNext").disabled = true;
       document.querySelectorAll("#envSeg button").forEach(b => b.classList.remove("on"));
       showPhase("phEnv");
@@ -1993,6 +2095,7 @@
         if (left <= 0) {
           clearTimer("env");
           setText("envCount", "");
+          playCue(520);                    // 目を開けてよい合図
           el("envAsk").style.display = "";
         }
       }, 1000));
@@ -2287,11 +2390,15 @@
 
     // ---------- 画面を消させない ----------
     let wakeLock = null;
+    let wantAwake = false;   // 練習の開始から、目を開けるまで
     async function requestWakeLock() {
+      wantAwake = true;
       try { if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); }
       catch (e) {}
+      if (!wantAwake) releaseWakeLock();   // 取れる前に中止していた
     }
     function releaseWakeLock() {
+      wantAwake = false;
       try { wakeLock?.release(); } catch (e) {}
       wakeLock = null;
     }
@@ -2475,7 +2582,6 @@
 
       sessions.push(rec);
       sessions.sort(byTime);
-      clearTombstones([rec.id]);
       persistSessions();
 
       const o = el("phRecord");
@@ -2514,7 +2620,7 @@
         ["力み", effLabel],
         ["触った回数", rec.taps.length + "回"]
       ];
-      if (rec.posHoldSec != null) rows.push(["正色が見えていた時間", rec.posHoldSec.toFixed(1) + "秒"]);
+      if (isPos(rec) && rec.posHoldSec != null) rows.push(["正色が見えていた時間", rec.posHoldSec.toFixed(1) + "秒"]);
 
       let html = '<div class="result-grid">';
       rows.forEach(([k, v]) => {
@@ -2558,8 +2664,9 @@
           これはふつうの補色の残像と同じ並びなので、正色には数えていません。失敗ではありません。`);
       }
       if (p === "mixed") {
+        const allWarm = [rec.seenBg, rec.seenCircle].every(c => ["orange", "red", "yellow"].includes(c));
         return note(`外と内が同じ系統の色で、正色か補色かを区別できませんでした。正色には数えていません。
-          ${rec.roomLight === "bright" ? "<br>部屋が明るいと、まぶたを通った光で全体がオレンジがかって見えることがあります。" : ""}`);
+          ${rec.roomLight === "bright" && allWarm ? "<br>部屋が明るいと、まぶたを通った光で全体がオレンジがかって見えることがあります。" : ""}`);
       }
       if (p === "other") {
         return note("記録した色が、出したカードの色とも、その補色とも合いませんでした。正色には数えていません。");
@@ -2705,10 +2812,10 @@
 
     function updatePosHoldChart() {
       const box = el("posHoldCard");
-      const data = mainTrials(sessions).filter(s => s.posHoldSec != null).slice(-20);
-      if (!chartReady()) return;
-      if (!data.length) { box.style.display = "none"; return; }
-      box.style.display = "";
+      // 正色として数えた回だけ。補色の残像を「正色が見えていた時間」に混ぜない
+      const data = mainTrials(sessions).filter(s => isPos(s) && s.posHoldSec != null).slice(-20);
+      box.style.display = data.length ? "" : "none";
+      if (!data.length || !chartReady()) return;
       const ctx = el("posHoldChart").getContext("2d");
       const labels = data.map(s => new Date(s.timestamp)
         .toLocaleDateString("ja-JP", { month: "numeric", day: "numeric" }));
@@ -2873,7 +2980,7 @@
           カードを出さない回は10回に1回ほどです。</div>`;
       }
       const yes = b.filter(isPos).length;
-      const orange = b.filter(s => sawColor(s, "orange")).length;
+      const orange = b.filter(s => isPos(s) && sawColor(s, "orange")).length;
       const dark = b.filter(s => s.roomLight === "dark");
       const bright = b.filter(s => s.roomLight === "bright");
       let html = `<table class="xtab"><thead><tr><th></th><th>回数</th></tr></thead><tbody>
@@ -3028,10 +3135,9 @@
               const data = JSON.parse(ev.target.result);
               const raw = Array.isArray(data) ? data : data?.sessions;
               if (!Array.isArray(raw)) { alert("このファイルには記録が入っていません。"); return; }
-              const incoming = raw.map(normalizeAny).filter(Boolean);
+              pullFromStorage();
               const before = sessions.length + legacySessions.length;
-              clearTombstones(incoming.map(s => s.id));   // 手動の読み込みは「戻したい」意思表示
-              mergeAll(incoming);
+              importRecords(raw.map(normalizeAny).filter(Boolean));   // 手動の読み込みは「戻したい」意思表示
               persistSessions();
               refreshDashboard();
               scheduleSync(500);
@@ -3063,7 +3169,7 @@
       if (!all.length) { alert("⚠ バックアップするデータがありません。"); return; }
       const data = { appVersion: "v" + APP_VERSION, schema: FILE_SCHEMA, exportDate: new Date().toISOString(),
                      totalSessions: all.length, sessions: all };
-      const filename = `orange-card-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      const filename = `orange-card-backup-${localDateKey(new Date())}.json`;
       try {
         const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
@@ -3075,6 +3181,7 @@
     }
 
     function handleDeleteClick() {
+      pullFromStorage();
       const all = sessions.concat(legacySessions);
       const msg = driveEnabled()
         ? `すべての記録（${all.length}件）を削除します。取り消せません。\n同期している端末からも削除されます。続けますか？`
@@ -3084,10 +3191,13 @@
       sessions = []; legacySessions = [];
       localStorage.removeItem(KEY_V16);
       localStorage.removeItem(KEY_V15);
+      localStorage.removeItem(KEY_RESTORED);
       refreshDashboard();
       if (driveEnabled()) {
-        syncNow().then(() => alert("すべての記録を削除しました。同期にも反映しました。"))
-                 .catch(() => alert("記録は削除しましたが、同期に反映できませんでした。オンラインのときに「今すぐ同期」を押してください。"));
+        // 途中でやめた同期（オフライン・接続切れなど）は、エラーにならずに false で返る
+        syncNow({ force: true }).catch(() => false).then(ok => alert(ok
+          ? "すべての記録を削除しました。同期にも反映しました。"
+          : "この端末の記録は削除しましたが、同期先にはまだ反映できていません。オンラインのときに「今すぐ同期」を押してください。"));
       } else {
         alert("すべての記録を削除しました。");
       }
@@ -3109,6 +3219,8 @@
     let accessToken = null;
     let tokenExpiry = 0;
     let tokenWaiters = [];
+    let connGen = 0;             // 接続を解除するたびに増える。解除前の処理の結果を捨てるため
+    let ignoreToken = false;     // 解除したあとに届いた応答で、勝手に再接続しないため
     let syncFileId = null;
     let syncing = false;
     let syncTimer = null;
@@ -3129,19 +3241,21 @@
       const c = document.getElementById("driveConnectBtn");
       if (c) c.onclick = connectDrive;
       const s = document.getElementById("driveSyncBtn");
-      if (s) s.onclick = () => syncNow({ interactive: true });
+      if (s) s.onclick = () => { syncNow({ interactive: true }).catch(() => {}); };
       const d = document.getElementById("driveDisconnectBtn");
       if (d) d.onclick = disconnectDrive;
       setDriveStatus(driveEnabled() ? "接続を確認しています…" : "未接続");
     }
 
-    function initGoogleIdentity(ready) {
-      if (!ready || !window.google?.accounts?.oauth2) return;
+    function initGoogleIdentity() {
+      if (tokenClient) return;
       try {
         tokenClient = google.accounts.oauth2.initTokenClient({
           client_id: CLIENTID,
           scope: DRIVE_SCOPE,
-          callback: onToken
+          callback: onToken,
+          // 画面を閉じた・開けなかったとき。callback は呼ばれないので、待っている側をここで放す
+          error_callback: () => releaseTokenWaiters(null)
         });
       } catch (e) {
         setDriveStatus("Google接続を初期化できませんでした", "err");
@@ -3152,12 +3266,20 @@
         // ensureToken 経由にして、応答が返らないときも待ち行列に居座らないようにする
         ensureToken(false).then(t => {
           if (t) syncNow().catch(() => {});
-          else setDriveStatus("再接続が必要です。「Googleに接続」を押してください", "err");
+          else if (driveEnabled()) setDriveStatus("再接続が必要です。「Googleに接続」を押してください", "err");
         });
       }
     }
 
+    function releaseTokenWaiters(token) {
+      const waiters = tokenWaiters;
+      tokenWaiters = [];
+      waiters.forEach(fn => { try { fn(token); } catch (e) {} });
+      return waiters.length;
+    }
+
     function onToken(resp) {
+      if (ignoreToken) return;
       if (resp?.error || !resp?.access_token) {
         accessToken = null;
         tokenExpiry = 0;
@@ -3167,30 +3289,36 @@
         tokenExpiry = Date.now() + (Number(resp.expires_in || 3600) - 60) * 1000;
         localStorage.setItem("ocDriveEnabled", "1");
       }
-      const waiters = tokenWaiters;
-      tokenWaiters = [];
-      waiters.forEach(fn => { try { fn(accessToken); } catch (e) {} });
+      // 待つのをやめたあとに許可が届くこともある。接続はできているので、そのまま同期する
+      if (!releaseTokenWaiters(accessToken) && accessToken) syncNow().catch(() => {});
     }
+
+    const TOKEN_WAIT_MS = 20000;          // 画面を出さない取り直し
+    const CONSENT_WAIT_MS = 5 * 60000;    // 本人がアカウントを選んで許可するまで。20秒では足りない
 
     function ensureToken(interactive) {
       if (accessToken && Date.now() < tokenExpiry) return Promise.resolve(accessToken);
       if (!tokenClient) return Promise.resolve(null);
+      ignoreToken = false;
       return new Promise(resolve => {
         tokenWaiters.push(resolve);
-        if (tokenWaiters.length === 1) tokenClient.requestAccessToken({ prompt: interactive ? "consent" : "" });
+        // ボタンを押したときは、裏で取り直しを待っている最中でも許可の画面を出す
+        if (interactive || tokenWaiters.length === 1) tokenClient.requestAccessToken({ prompt: interactive ? "consent" : "" });
         setTimeout(() => {
           if (tokenWaiters.includes(resolve)) {
             tokenWaiters = tokenWaiters.filter(f => f !== resolve);
             resolve(null);
           }
-        }, 20000);
+        }, interactive ? CONSENT_WAIT_MS : TOKEN_WAIT_MS);
       });
     }
 
     function connectDrive() {
       if (!tokenClient) { setDriveStatus("Googleのライブラリを読み込めていません", "err"); return; }
       setDriveStatus("Googleに接続しています…", "busy");
+      const gen = connGen;
       ensureToken(true).then(t => {
+        if (gen !== connGen) return;
         if (t) syncNow({ interactive: true }).catch(() => {});
         else setDriveStatus("接続できませんでした。もう一度お試しください", "err");
       });
@@ -3201,7 +3329,9 @@
       accessToken = null;
       tokenExpiry = 0;
       syncFileId = null;
-      tokenWaiters = [];
+      connGen++;
+      ignoreToken = true;
+      releaseTokenWaiters(null);   // 放しておかないと、待っている同期が終わらず以後の同期が全部止まる
       clearTimeout(syncTimer);
       setDriveStatus("接続を解除しました。この端末の記録はそのまま残ります。");
     }
@@ -3258,25 +3388,28 @@
     // 以前は syncing = true を await のあとに立てていたため同時実行が素通りし、
     // 同期ファイルが複数作られて記録が分裂する状態だった。
     let syncQueue = Promise.resolve();
-    let queuedCount = 0;
+    let waitingCount = 0;   // まだ始まっていない同期の数
 
     function syncNow(opts = {}) {
-      // 自動同期がすでに待っているなら重ねない（手動と削除反映は必ず通す）
-      if (queuedCount > 0 && !opts.interactive) return syncQueue;
-      queuedCount++;
+      // 自動同期がすでに待っているなら重ねない（手動と削除反映は必ず通す）。
+      // 実行中のものは数えない。書き込む中身がもう決まっていて、いま足した記録は入らないため
+      if (waitingCount > 0 && !opts.interactive && !opts.force) return syncQueue;
+      waitingCount++;
       syncQueue = syncQueue
         .catch(() => {})
-        .then(() => doSync(opts))
-        .finally(() => { queuedCount--; });
+        .then(() => { waitingCount--; return doSync(opts); });
       return syncQueue;
     }
 
+    // 同期先に書き込めたら true、途中でやめたら false
     async function doSync(opts = {}) {
-      if (!driveEnabled() && !opts.interactive) return;
-      if (!navigator.onLine) { setDriveStatus("オフラインです。つながったら自動で同期します", "err"); return; }
+      if (!driveEnabled() && !opts.interactive) return false;
+      if (!navigator.onLine) { setDriveStatus("オフラインです。つながったら自動で同期します", "err"); return false; }
 
+      const gen = connGen;
       const token = await ensureToken(false);
-      if (!token) { setDriveStatus("接続が切れています。「Googleに接続」を押してください", "err"); return; }
+      if (gen !== connGen) return false;   // 待っているあいだに接続を解除した
+      if (!token) { setDriveStatus("接続が切れています。「Googleに接続」を押してください", "err"); return false; }
 
       syncing = true;
       setDriveStatus("同期中…", "busy");
@@ -3292,13 +3425,12 @@
         // 先の版が書いたファイルなら、こちらの理解できない項目を消してしまうので上書きしない
         if (remote && Number(remote.schema) > FILE_SCHEMA) {
           setDriveStatus("このアプリより新しい版で保存された記録があります。上書きを避けました。アプリを更新してください。", "err");
-          return;
+          return false;
         }
 
         const raw = Array.isArray(remote) ? remote : (remote?.sessions || []);
         // 相手側で消された記録も引き継ぐ
-        const remoteDeleted = Array.isArray(remote?.deletedIds) ? remote.deletedIds : [];
-        if (remoteDeleted.length) addTombstones(remoteDeleted);
+        let remoteDeleted = Array.isArray(remote?.deletedIds) ? remote.deletedIds : [];
         let incoming = (Array.isArray(raw) ? raw : []).map(normalizeAny).filter(Boolean);
 
         // v15 までのファイルも読む（引き継ぎ用）。こちらには書き戻さない
@@ -3309,15 +3441,16 @@
             const old = await driveRead(token, legacyId);
             const oldRaw = Array.isArray(old) ? old : (old?.sessions || []);
             const oldDel = Array.isArray(old?.deletedIds) ? old.deletedIds : [];
-            if (oldDel.length) addTombstones(oldDel);
+            remoteDeleted = remoteDeleted.concat(oldDel);
             const oldRecs = (Array.isArray(oldRaw) ? oldRaw : []).map(normalizeAny).filter(Boolean);
             legacyFound = oldRecs.length;
             incoming = incoming.concat(oldRecs);
           }
         } catch (e) { /* 旧ファイルが無い・読めないのは正常 */ }
 
+        applyRemoteTombstones(remoteDeleted);
         mergeAll(incoming);
-        persistSessions();
+        if (persistSessions()) localStorage.removeItem(KEY_RESTORED);
         refreshDashboard();
 
         const payload = sessions.concat(legacySessions);
@@ -3332,6 +3465,7 @@
         localStorage.setItem("ocLastSync", new Date().toISOString());
         setDriveStatus("同期しました（" + payload.length + "件・" + new Date().toLocaleTimeString("ja-JP") + "）"
           + (legacyFound ? " ／ 旧版のファイルから" + legacyFound + "件を引き継ぎました" : ""), "ok");
+        return true;
       } catch (e) {
         const msg = String(e?.message || e);
         if (msg.includes("401") || msg.includes("403")) { accessToken = null; tokenExpiry = 0; }
@@ -3514,6 +3648,8 @@
       if (isBgmPlaying) stopBgm(true);
       if (audioCtx) { try { audioCtx.close(); } catch (e) {} }
     });
+
+    initApp();
   </script>
 </body>
 </html>
