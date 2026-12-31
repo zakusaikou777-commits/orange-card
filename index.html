@@ -304,6 +304,61 @@
     .tap-row select { flex: 1; min-width: 0; }
     .tap-none { color: var(--muted); font-size: 0.88rem; line-height: 1.7; border: 1px dashed var(--line); border-radius: 10px; padding: 0.75rem; }
 
+    /* ===== v17: 測定と「思い出す練習」 ===== */
+    .part-title { font-size: 1.15rem; margin: 1.6rem 0 0.75rem; }
+    #phRecall .phase-title { min-height: 1.5em; }
+    #phRecall .phase-actions { min-height: 2.6rem; }
+    .rc-stage:empty { display: none; }
+    .rc-stage.field { width: min(86vw, 52vh, 420px); aspect-ratio: 1; }
+    .rc-stage.scene { width: min(92vw, 69vh, 560px); aspect-ratio: 4 / 3; }
+    .rc-stage.field, .rc-stage.scene { display: block; border-radius: 12px; overflow: hidden; }
+    .rc-stage.field { background: #26282d; }
+    .rc-stage.wheel { background: none; overflow: visible; }
+    .rc-stage.dark { background: none; }
+    .rc-stage.answer { touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+    .rc-stage svg, .rc-stage img { display: block; width: 100%; height: 100%; }
+    .rc-stage img { object-fit: contain; }
+    #rcBody { width: 100%; max-width: 30rem; }
+    #rcBody:empty, #rcHint:empty { display: none; }
+    .rc-list { text-align: left; margin: 0 auto 0.9rem; padding-left: 1.4rem; max-width: 26rem; }
+    .rc-list li { margin-bottom: 0.3rem; }
+    .rc-col { flex-direction: column; }
+    .rc-col button { flex: none; text-align: left; padding: 0.75rem 0.9rem; }
+    .rc-colors { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+    .rc-colors .color-option-compact { padding: 0.6rem 0.2rem; font-size: 0.85rem; }
+    .rc-colors .color-swatch-small { width: 80%; height: 34px; }
+    .rc-marks { list-style: none; margin: 0 auto; padding: 0; text-align: left; max-width: 22rem; }
+    .rc-marks b { display: inline-block; width: 1.6rem; }
+    .rc-marks .ok { color: #66bb6a; }
+    .rc-marks .ng { color: #ff7597; }
+    .rc-self { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; }
+    .rc-self > span { width: 2.6rem; text-align: left; flex-shrink: 0; }
+    .rc-self .seg { flex: 1; }
+    .rc-help { margin-top: 0.9rem; font-size: 0.88rem; line-height: 1.85; color: var(--muted); }
+    .rc-help summary, .rc-table summary { cursor: pointer; color: var(--text); font-size: 0.88rem; }
+    .rc-help p { margin: 0.6rem 0; }
+    .rc-help ul { margin: 0; padding-left: 1.2rem; }
+    .rc-help strong { color: var(--text); }
+    .rc-chart-t { font-weight: 700; font-size: 0.92rem; margin-top: 0.9rem; }
+    .rc-chart-t .muted { font-weight: 400; font-size: 0.8rem; }
+    .rc-chart { position: relative; max-width: 560px; touch-action: pan-y; }
+    .rc-chart svg { display: block; width: 100%; height: auto; }
+    .rc-chart text { fill: var(--muted); font-size: 10px; }
+    .rc-tip { display: none; position: absolute; transform: translate(-50%, calc(-100% - 12px)); background: #0d0f14; border: 1px solid var(--line);
+              border-radius: 8px; padding: 0.25rem 0.55rem; font-size: 0.8rem; white-space: nowrap; pointer-events: none; }
+    .rc-tip.below { transform: translate(-50%, 12px); }
+    .rc-verdict { font-size: 0.88rem; line-height: 1.7; margin-top: 0.2rem; }
+    .rc-table { margin-top: 0.9rem; }
+    .rc-table > div { margin-top: 0.6rem; }
+    @media (max-height: 480px) {
+      .rc-stage.field { width: 44vh; }
+      .rc-stage.scene { width: 62vh; }
+      .rc-col { flex-direction: row; }
+      .rc-col button { flex: 1 1 40%; padding: 0.55rem 0.8rem; }
+      #rcBody { max-width: 44rem; }
+      #rcBody .rc-marks { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.2rem; max-width: none; }
+    }
+
     /* ===== v16: 分析（ゾーンA） ===== */
     .xtab { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     .xtab th, .xtab td { border: 1px solid var(--line); padding: 0.55rem 0.5rem; text-align: center; }
@@ -351,7 +406,36 @@
 
     <!-- ===== 練習 ===== -->
     <section id="training" class="view">
-      <h1 class="title">🟠 練習</h1>
+      <h1 class="title">練習</h1>
+
+      <div class="card" id="planCard">
+        <h2>思い出す力</h2>
+        <div id="planBody" style="line-height:1.9;font-size:0.92rem;"></div>
+        <div class="row" style="margin-top:0.9rem;">
+          <button id="testBtn" type="button" onclick="startTest()">測定する（約5分）</button>
+          <button id="practiceBtn" type="button" onclick="startPractice()">思い出す練習（約6分）</button>
+          <button id="photoBtn" type="button" class="secondary" onclick="pickPhotos()">自分の写真で練習</button>
+          <input id="photoFile" type="file" accept="image/*" multiple style="display:none;">
+        </div>
+        <div class="callout" id="recallResult" style="display:none;"></div>
+        <details class="rc-help">
+          <summary>測定と練習のちがい・進め方</summary>
+          <div>
+            <p><strong>測定</strong>は、色のついた形を3つ見て、場所と色を思い出す課題です。上達したかどうかを確かめるためのもので、正解は出しません。毎回、同じ端末で、同じような時間に測ると比べやすくなります。</p>
+            <p><strong>思い出す練習</strong>は、絵や写真を10秒見て、目を閉じて30秒思い浮かべ、答えてから見くらべます。1セット5枚です。合った数に合わせて、絵に出る物の数が変わります。</p>
+            <p><strong>進め方</strong></p>
+            <ul>
+              <li>はじめの約2週間：測定だけを7回。オレンジカードはいつもどおり</li>
+              <li>そのあと：思い出す練習を毎日1セット、測定を週2回ほど。オレンジカードは1日1セットまで</li>
+              <li>4週たったら：「記録」タブで、練習の前とあとを比べます</li>
+            </ul>
+            <p>先に7回測るのは、練習を始めてからでは元の実力が分からなくなるためです。</p>
+          </div>
+        </details>
+      </div>
+
+      <h2 class="part-title">🟠 オレンジカード</h2>
+      <p class="muted" id="cardRole" style="margin:-0.35rem 0 0.75rem;font-size:0.85rem;line-height:1.7;"></p>
 
       <div class="info-note">
         補色（青緑）を長く保つ練習ではありません。<strong>補色が消えたあとに何が起きるか</strong>を見る練習です。
@@ -382,7 +466,7 @@
         <p class="muted" style="margin:0.75rem 0 0;line-height:1.8;font-size:0.85rem;">
           色を見る → 足場をつくる → 目を閉じて力を抜く → ただ眺める。合計2分ほどです。<br>
           繰り返しにすると、<strong style="color:var(--accent);">2回目からは準備（まぶたの確認）を飛ばして</strong>「色を見る」から始まります。<br>
-          1回に長くやるより、<strong style="color:var(--accent);">短いものを1日に数回</strong>のほうが向いています。
+          <span id="cardOften">1回に長くやるより、<strong style="color:var(--accent);">短いものを1日に数回</strong>のほうが向いています。</span>
         </p>
       </div>
 
@@ -481,6 +565,19 @@
 
       <div id="sessionHint" class="muted" style="margin-bottom:1rem;text-align:center;padding:2rem 0;">
         <strong>「はじめる」を押してください</strong>
+      </div>
+
+      <!-- ---------- 測定と「思い出す練習」（中身は rcView で差し替える） ---------- -->
+      <div id="phRecall" class="phase">
+        <button class="overlay-cancel" type="button" onclick="abortRecall(event)">✕ 中止</button>
+        <div class="phase-inner">
+          <div class="phase-step" id="rcStep"></div>
+          <div class="phase-title" id="rcTitle"></div>
+          <div class="rc-stage" id="rcStage"></div>
+          <div class="phase-body" id="rcBody"></div>
+          <div class="phase-hint" id="rcHint"></div>
+          <div class="phase-actions" id="rcActions"></div>
+        </div>
       </div>
 
       <!-- ---------- フェーズ0：環境チェック ---------- -->
@@ -658,16 +755,27 @@
 
       <div class="card">
         <div class="row" style="flex-wrap:wrap;">
-          <div class="kpi"><span>今日：</span><span class="kpi-val" id="todayCount">0</span></div>
-          <div class="kpi"><span>合計：</span><span class="kpi-val" id="totalCount">0</span></div>
+          <div class="kpi"><span>カード 今日：</span><span class="kpi-val" id="todayCount">0</span></div>
+          <div class="kpi"><span>カード 合計：</span><span class="kpi-val" id="totalCount">0</span></div>
           <div class="kpi"><span>連続：</span><span class="kpi-val" id="consecutiveDays">0</span><span>日</span></div>
           <div class="kpi"><span>実施日数：</span><span class="kpi-val" id="trainingDays">0</span><span>日</span></div>
         </div>
       </div>
 
       <div class="card">
+        <h2>思い出す正確さ</h2>
+        <div id="recallBox"></div>
+      </div>
+
+      <h2 class="part-title">🟠 オレンジカード</h2>
+
+      <div class="card">
         <h2>正色が出た割合</h2>
         <div id="posRateBox"></div>
+        <p class="muted" style="margin:0.75rem 0 0;font-size:0.82rem;line-height:1.7;">
+          目を閉じたあとに元の色が見えるのは、ふつうの視覚の働きでも起こります。
+          増えても、イメージ力が上がった証拠にはなりません。上達は、上の「思い出す正確さ」で見てください。
+        </p>
       </div>
 
       <div class="card">
@@ -723,6 +831,15 @@
       </p>
 
       <div class="card">
+        <h2>思い出す練習：見え方 × 合っていた割合</h2>
+        <div id="xVivid"></div>
+        <p class="muted" style="margin:0.75rem 0 0;font-size:0.82rem;line-height:1.7;">
+          はっきり見えた回ほど合っているなら、見え方の感覚は当てになります。差がないなら、はっきり見えても正しいとは限りません。
+          自分の写真で練習した回は入れていません。
+        </p>
+      </div>
+
+      <div class="card">
         <h2>力み × 正色が出た割合</h2>
         <div id="xEffort"></div>
         <p class="muted" style="margin:0.75rem 0 0;font-size:0.82rem;line-height:1.7;">
@@ -770,6 +887,26 @@
       </div>
 
       <h2 style="margin:2rem 0 0.75rem;color:var(--accent);">読みもの</h2>
+
+      <details class="read">
+        <summary>測定と「思い出す練習」の根拠</summary>
+        <div>
+          <p>残像を見る練習でイメージ力が伸びることを確かめた研究は、見つかっていません。そこで v17 から、<strong>思い出す正確さを測り、それを直接練習する</strong>形を足しました。</p>
+          <h4>期待できること</h4>
+          <p>物と色の組み合わせを覚える練習を3日間続けた研究では、色を思い出す正確さが上がり、練習していない組み合わせにも効果がありました。ただし、練習した人は15人という小さな研究です。</p>
+          <h4>分かっていないこと</h4>
+          <p>イメージそのものを5日間訓練した研究では、イメージの強さは伸びませんでした。伸びたのは、自分のイメージの状態を正しく言い当てる力です。だから、このアプリが確かめるのは「正確に思い出す力」までで、「鮮明に見える力」が伸びるとは言いません。</p>
+          <h4>良くなったかどうかの決め方</h4>
+          <p>1回ごとの点数は大きく上下します。そこで、練習の前の7回から「いつものばらつき」を出し、直近4回の中央値がその範囲（標準偏差の2倍）を超えたときだけ「はっきり良くなった」と表示します。1倍を超えたときは「良くなっていそう」です。</p>
+          <p>模擬計算では、何も変わっていない人が「はっきり」と出るのは約1%、「良くなっていそう」以上と出るのは1割ほどでした。そのかわり、ずれが3割減るくらいの変化では「はっきり」と出にくくなります。</p>
+          <p>測るだけでも慣れで少し良くなるため、練習の効果と完全に分けることはできません。</p>
+          <h4>参考情報</h4>
+          <ul>
+            <li>Ovalle-Fresa &amp; Rothen (2019) — 色を思い出す正確さが練習で上がった（Journal of Cognitive Enhancement）</li>
+            <li>Rademaker &amp; Pearson (2012) — イメージ訓練で、イメージの強さは伸びなかった（Frontiers in Psychology）</li>
+          </ul>
+        </div>
+      </details>
 
       <details class="read" open>
         <summary>このトレーニングに何を期待できるか</summary>
@@ -889,7 +1026,7 @@
           </ul>
           <p>これらは手続きの技能なので、繰り返せば上手くなります。イメージ訓練を調べた研究で伸びたのが「自分のイメージの状態を正しく言い当てる力」だけだったことも、この見方と整合します。</p>
           <div class="callout">
-            <strong>このアプリが記録するのは、その上達です。</strong>だから主な指標を「正色が出た割合」と「力まずにできた割合」にしています。
+            <strong>このアプリが記録するのは、その上達です。</strong>だからオレンジカードの指標を「正色が出た割合」と「力まずにできた割合」にしています。
           </div>
         </div>
       </details>
@@ -907,7 +1044,7 @@
           <h4>4. 傍観（閉眼・数十秒）</h4>
           <p>補色が動いても薄くなっても、追いかけません。補色が消えかかったあたりで、「その場所にさっきのオレンジがある」という前提だけを置いて、眺めています。</p>
           <h4>運用のルール</h4>
-          <p><strong>◯ 長時間やらない</strong><br>1回2〜3セット、合計2分以内。1日に数回に分けます。「そこにある」という前提を保つのは数分で疲れるので、長くやるほど良くはなりません。</p>
+          <p><strong>◯ 長時間やらない</strong><br>1回2〜3セット、合計2分以内。1日に数回に分けます（「思い出す練習」を始めたあとは、1日1セットまで）。「そこにある」という前提を保つのは数分で疲れるので、長くやるほど良くはなりません。</p>
           <p><strong>◯ 補色を長く保つことを目標にしない</strong><br>補色は足場です。<strong>消えていくのは正しい進行</strong>で、失敗ではありません。</p>
           <p><strong>△「力んだら即やり直し」は入れていません</strong><br>元の手順には「眼球が動いたり力んだ時点で、粘らずにやり直す」というルールがありますが、採用しませんでした。理由は2つあります。</p>
           <ul>
@@ -1135,6 +1272,15 @@
       </div>
 
       <div class="card">
+        <h2>思い出す練習</h2>
+        <button type="button" class="secondary" onclick="restartRecall()">測定からやり直す</button>
+        <p class="muted" style="margin:0.75rem 0 0;line-height:1.7;font-size:0.85rem;">
+          7回測る前に練習を始めてしまったときや、長く休んだあとに使います。
+          いままでの記録は消えませんが、グラフと判定は、やり直したあとの測定だけで出します。
+        </p>
+      </div>
+
+      <div class="card">
         <h2>🎵 集中用サウンド</h2>
         <div class="muted" style="font-size:0.85rem;margin-bottom:1rem;line-height:1.7;">
           脳波を特定の速さに引き込むという考え方に基づく音です。
@@ -1207,7 +1353,7 @@
         <h2>ℹ️ このアプリについて</h2>
         <div class="muted" style="line-height:1.8;">
           <strong>Orange Card <span id="verFull"></span></strong><br>
-          補色が消えたあとに何が起きるかを記録する道具です。<br>
+          思い出す正確さを測って練習し、オレンジカードの見え方も記録する道具です。<br>
           効果を保証するものではありません。医療機器ではありません。個人情報は収集していません。<br>
           考え方の根拠は「分析」タブに書いてあります。
         </div>
@@ -1237,14 +1383,15 @@
     "use strict";
 
     // =====================================================================
-    // Orange Card v16
-    // 補色を長く保つ練習ではなく、補色が消えたあとに何が起きるかを記録する。
-    // 主な指標：正色が出た割合 / 力まずにできた割合
+    // Orange Card v17
+    // 思い出す正確さを測り、練習する。オレンジカードは、補色が消えたあとに何が起きるかを記録する。
+    // 主な指標：思い出す正確さ（色と場所のずれ） / 正色が出た割合 / 力まずにできた割合
     // =====================================================================
 
     // ===== 状態 =====
     let sessions = [];                 // v16 の記録
     let legacySessions = [];           // v15 までの記録（読むだけ）
+    let recalls = [];                  // v17 の「測定」と「思い出す練習」の記録
     let charts = {};                   // Chart.js のインスタンス
     let isRunning = false;             // 練習中か
     let setTotal = 1, setIndex = 0;
@@ -1271,6 +1418,7 @@
       step("load", loadSessions);
       step("settings", wireSettings);
       step("segments", wireSegments);
+      step("recall", wireRecall);
       step("drive", wireDriveUi);
       step("bgm", wireBgmControls);
       step("cardSize", applyCardSize);
@@ -1312,7 +1460,7 @@
     // 別のタブで記録・削除されたら、こちらの表示にも反映する
     function watchOtherTabs() {
       window.addEventListener("storage", e => {
-        if (e.key !== null && ![KEY_V16, KEY_V15, "ocDeletedIds"].includes(e.key)) return;
+        if (e.key !== null && ![KEY_V16, KEY_V15, KEY_RECALL, "ocDeletedIds"].includes(e.key)) return;
         pullFromStorage();
         refreshDashboard();
         if (!el("analysis").classList.contains("hidden")) refreshAnalysis();
@@ -1322,12 +1470,23 @@
     // =====================================================================
     // バージョンと更新
     // =====================================================================
-    const APP_VERSION = "16.12";
+    const APP_VERSION = "17.0";
     // 同期ファイルの版。v16.11 で円の外と内の色（seenBg / seenCircle）を足したので 17 に上げた。
-    // v16.10 以前の端末は 16 より大きいファイルを上書きしないので、新しい項目を剥ぎ取られずに済む
-    const FILE_SCHEMA = 17;
+    // v16.10 以前の端末は 16 より大きいファイルを上書きしないので、新しい項目を剥ぎ取られずに済む。
+    // v17.0 で測定と練習の記録（recalls）を足したので 18 に上げた。
+    // v16.12 以前の端末が書き戻すと、recalls が丸ごと消えるため
+    const FILE_SCHEMA = 18;
 
     const CHANGELOG = [
+      { v: "17.0", date: "2026-12-31", items: [
+        "「測定」を足しました。3つの形の場所と色を思い出す課題で、思い出す正確さを数字で残します（20問・約5分）",
+        "「思い出す練習」を足しました。絵を10秒見て、目を閉じて30秒思い浮かべ、答え合わせをします（5枚・約6分）。自分の写真でもできます。写真は保存も送信もしません",
+        "練習タブに、いま何をする時期かを表示するようにしました。はじめに7回測り、そのあと練習を始めます",
+        "記録タブに「思い出す正確さ」のグラフと、練習の前より良くなったかどうかの判定を足しました",
+        "分析タブに、見え方のはっきりさと正しさの関係の表と、測定と練習の根拠を足しました",
+        "オレンジカードは、思い出す練習を始めたあとは補助（1日1セットまで）という位置づけにしました。やり方と見た目は変えていません",
+        "同期ファイルの版を上げました。v16.12 以前の端末は、更新するまで同期を控えます（新しい記録を壊さないため）"
+      ]},
       { v: "16.12", date: "2026-12-22", items: [
         "全削除のあとにバックアップから復元した記録が、次の同期でまた消えていた問題を直しました",
         "タブを2つ開いて記録すると、片方の記録が消えていた問題を直しました",
@@ -1525,6 +1684,7 @@
       document.addEventListener("keydown", e => {
         if (e.key !== "Escape") return;
         if (el("restOverlay").classList.contains("show")) { stopSets(); return; }
+        if (recallRun) { abortRecall(); return; }
         if (!isRunning) return;
         if (el("phRecord").classList.contains("show")) return;   // 記録画面では消さない
         abortSession();
@@ -1532,10 +1692,11 @@
       window.addEventListener("online", () => scheduleSync(500));
       window.addEventListener("resize", () => applyCardSize());
       document.addEventListener("visibilitychange", () => {
+        if (recallRun) recallRun.spoiled = true;   // 測定中に画面を離れたら、その問題は数えずに出し直す
         if (document.visibilityState !== "visible") return;
         // 画面が隠れるとブラウザが解除する。変数は残るので、解除済みかどうかまで見る
         if (wantAwake && (!wakeLock || wakeLock.released)) requestWakeLock();
-        if (!isRunning) scheduleSync(500);
+        if (!isRunning) { renderPlan(); scheduleSync(500); }   // 日付が変わっていることがある
       });
     }
 
@@ -1569,7 +1730,7 @@
       }
     }
     function hideAllPhases() {
-      ["phEnv", "phObserve", "phAnchor", "phRelax"].forEach(id => hidePhase(id, true));
+      ["phRecall", "phEnv", "phObserve", "phAnchor", "phRelax"].forEach(id => hidePhase(id, true));
       el("phWatch").classList.remove("show");
       el("phRecord").classList.remove("show");
       el("phRecord").classList.add("hidden");
@@ -1762,8 +1923,42 @@
       };
     }
 
+    // v17 の「測定」と「思い出す練習」。オレンジカードの記録とは別の一覧に入れる
+    // test：20問ぶんの生データ / practice：1セットぶんの結果 / restart：測定からやり直した印
+    function normalizeRecall(s) {
+      if (!s || typeof s !== "object") return null;
+      const kind = oneOf(s.kind, ["test", "practice", "restart"], null);
+      if (!kind || typeof s.id !== "string" || !s.id) return null;
+      const d = new Date(s.timestamp);
+      if (typeof s.timestamp !== "string" || isNaN(d)) return null;
+      const rec = { schema: 17, id: s.id, timestamp: d.toISOString(), kind,
+                    deviceLabel: typeof s.deviceLabel === "string" ? s.deviceLabel.slice(0, 32) : "" };
+      if (kind === "test") {
+        // h・r は出した色と答えた色（色相の角度）、x・y と px・py は出した場所と答えた場所（枠の幅を100とする）
+        rec.trials = (Array.isArray(s.trials) ? s.trials : []).slice(0, 60).map(t => ({
+          h: clampNum(t?.h, 0, 360, 0), r: clampNum(t?.r, 0, 360, 0),
+          x: clampNum(t?.x, 0, 100, 50), y: clampNum(t?.y, 0, 100, 50),
+          px: clampNum(t?.px, 0, 100, 50), py: clampNum(t?.py, 0, 100, 50)
+        }));
+        if (rec.trials.length < 10) return null;
+      }
+      if (kind === "practice") {
+        rec.source = oneOf(s.source, ["scene", "photo"], "scene");
+        rec.level = clampNum(s.level, LEVEL_MIN, LEVEL_MAX, LEVEL_START);
+        rec.items = (Array.isArray(s.items) ? s.items : []).slice(0, 20).map(i => ({
+          vivid: clampNum(i?.vivid, 1, 5, 1),
+          closeSec: clampNum(i?.closeSec, 0, 600, 0),
+          q: (Array.isArray(i?.q) ? i.q : []).slice(0, 6).map(a => ({
+            t: oneOf(a?.t, ["color", "pos", "count"], "color"), ok: !!a?.ok }))
+        }));
+        if (!rec.items.length) return null;
+      }
+      return rec;
+    }
+
     function normalizeAny(s) {
       if (!s || typeof s !== "object") return null;
+      if (Number(s.schema) === 17) return normalizeRecall(s);
       const isV16 = Number(s.schema) === 16 || s.trialKind !== undefined || s.positiveSeen !== undefined;
       return isV16 ? normalizeV16(s) : normalizeLegacy(s);
     }
@@ -1771,11 +1966,17 @@
     // ===== 保存 =====
     const KEY_V16 = "ocSessionsV16";
     const KEY_V15 = "orangeCardSessions";
+    const KEY_RECALL = "ocRecallV17";
     let legacyLoadOk = true;
     let rescuedCount = 0;   // 不具合で行き場を失っていた記録を拾えた件数
 
     function loadSessions() {
       loadTombstones();
+      recalls = [];
+      try {
+        const raw = JSON.parse(localStorage.getItem(KEY_RECALL) || "[]");
+        mergeAll((Array.isArray(raw) ? raw : []).map(normalizeRecall).filter(Boolean));
+      } catch (e) { console.error("測定と練習の記録を読めませんでした", e); }
       try {
         const raw = JSON.parse(localStorage.getItem(KEY_V16) || "[]");
         const list = (Array.isArray(raw) ? raw : []).map(normalizeV16).filter(Boolean);
@@ -1823,6 +2024,7 @@
       };
       read(KEY_V16, normalizeV16);
       read(KEY_V15, normalizeAny);
+      read(KEY_RECALL, normalizeRecall);
       mergeAll(incoming);
     }
 
@@ -1830,6 +2032,7 @@
       pullFromStorage();
       try {
         localStorage.setItem(KEY_V16, JSON.stringify(sessions));
+        localStorage.setItem(KEY_RECALL, JSON.stringify(recalls));
         // 旧データの読み込みに失敗していた場合、空配列で上書きして消してしまわない
         if (legacyLoadOk) localStorage.setItem(KEY_V15, JSON.stringify(legacySessions));
         return true;
@@ -1851,6 +2054,7 @@
       };
       sessions = put(sessions, incoming.filter(s => s.schema === 16));
       legacySessions = put(legacySessions, incoming.filter(s => s.schema === 15));
+      recalls = put(recalls, incoming.filter(s => s.schema === 17));
     }
     // ===== 削除の記録（tombstone）=====
     // 消したidを覚えておかないと、もう片方の端末と同期した瞬間に全部戻ってきてしまう
@@ -1903,6 +2107,7 @@
       const keep = s => (pending.has(s.id) ? { ...s, id: restoredId(s.id) } : s);
       sessions = sessions.map(keep);
       legacySessions = legacySessions.map(keep);
+      recalls = recalls.map(keep);
     }
 
     // ===== 計測の設定 =====
@@ -2675,6 +2880,765 @@
     }
 
     // =====================================================================
+    // 測定と「思い出す練習」（v17）
+    //   測定：3つの形の場所と色を思い出す。20問。正解は見せない（見せると、それ自体が練習になる）
+    //   練習：絵や写真を10秒見る → 目を閉じて30秒思い浮かべる → 答えてから見くらべる
+    //   練習を始める前の7回の測定を「元の実力」とし、そのばらつきを超えたかで判断する
+    // =====================================================================
+
+    const TEST_N = 20, TEST_WARM = 2;            // 数える問題と、はじめの慣らし（数えない）
+    const TEST_SHOW_MS = 2000, TEST_HOLD_MS = 4000;
+    const PRACTICE_N = 5, LOOK_SEC = 10, CLOSE_SEC = 30;
+    const BASE_N = 7;                            // 練習の前に測る回数
+    const RECENT_N = 4;                          // 判断に使う直近の測定（週2回で約2週間ぶん）
+    const TEST_EVERY_DAYS = 3;                   // 練習を始めたあとの測定の間隔。週2回ほど
+    const JUDGE_WEEKS = 4, STOP_WEEKS = 8;
+    const LEVEL_MIN = 3, LEVEL_MAX = 8, LEVEL_START = 4;   // 絵に出す物の種類の数
+
+    let recallRun = null;    // 進行中の測定・練習
+    let rcShownAt = 0;       // 画面が切り替わった時刻。連打が次の画面に届くのを防ぐ
+
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const pickOne = arr => arr[Math.floor(Math.random() * arr.length)];
+    const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+    function median(a) {
+      const b = [...a].sort((x, y) => x - y), m = b.length >> 1;
+      return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2;
+    }
+    function stdev(a) {
+      const m = avg(a);
+      return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1));
+    }
+
+    // ---------- 測定の点数 ----------
+    // 外れた4分の1を除いた平均。形を取り違えた回や当てずっぽうの回に引きずられにくく、
+    // 中央値より日ごとのぶれが小さい
+    function trimmedMean(errs) {
+      const b = [...errs].sort((x, y) => x - y);
+      return avg(b.slice(0, Math.ceil(b.length * 0.75)));
+    }
+    function hueDiff(a, b) { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; }
+    function colorError(t) { return trimmedMean(t.trials.map(x => hueDiff(x.h, x.r))); }
+    function placeError(t) { return trimmedMean(t.trials.map(x => Math.hypot(x.x - x.px, x.y - x.py))); }
+
+    const MEASURES = [
+      { key: "color", name: "色のずれ", get: colorError, fmt: v => v.toFixed(1) + "°" },
+      { key: "place", name: "場所のずれ", get: placeError, fmt: v => v.toFixed(1) + "%" }
+    ];
+
+    // ---------- いまどの段階か ----------
+    function dayDiff(a, b) {
+      const n = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+      return Math.round((n(b) - n(a)) / 86400000);
+    }
+
+    function recallPlan(now = new Date()) {
+      const marks = recalls.filter(r => r.kind === "restart");
+      const since = marks.length ? marks[marks.length - 1].timestamp : "";
+      const list = recalls.filter(r => r.timestamp > since);
+      const tests = list.filter(r => r.kind === "test"), practice = list.filter(r => r.kind === "practice");
+      const start = practice.length ? practice[0].timestamp : null;
+      const base = start ? tests.filter(t => t.timestamp < start) : tests;
+      const post = start ? tests.filter(t => t.timestamp >= start) : [];
+      const isToday = r => dayDiff(new Date(r.timestamp), now) === 0;
+      const last = tests[tests.length - 1];
+      const sinceTest = last ? dayDiff(new Date(last.timestamp), now) : null;
+      return {
+        phase: start ? "train" : base.length < BASE_N ? "base" : "ready",
+        tests, practice, base, post, start,
+        testedToday: tests.some(isToday), practicedToday: practice.some(isToday),
+        testDue: sinceTest === null || sinceTest >= TEST_EVERY_DAYS,
+        nextTestIn: sinceTest === null ? 0 : Math.max(0, TEST_EVERY_DAYS - sinceTest),
+        week: start ? Math.floor(dayDiff(new Date(start), now) / 7) + 1 : 0,
+        settling: base.length >= BASE_N && MEASURES.some(m => stillImproving(base.map(m.get)))
+      };
+    }
+
+    // 測るだけでも、はじめのうちは慣れで良くなる。その途中で練習を始めると、慣れを練習の効果と取り違える
+    function stillImproving(v) {
+      return median(v.slice(0, 3)) - median(v.slice(-3)) > stdev(v);
+    }
+
+    // 練習前の平均から、直近の測定がばらつき（標準偏差）何個ぶん良くなったか
+    function judgeRecall(plan, m) {
+      if (plan.base.length < BASE_N) return null;
+      const b = plan.base.slice(-BASE_N).map(m.get);
+      const mean = avg(b), sd = Math.max(stdev(b), mean * 0.05);
+      if (plan.post.length < RECENT_N) return { mean, sd, recent: null, level: null };
+      const recent = median(plan.post.slice(-RECENT_N).map(m.get));
+      const d = (mean - recent) / sd;
+      return { mean, sd, recent, level: d >= 2 ? "clear" : d >= 1 ? "likely" : d <= -2 ? "worse" : "same" };
+    }
+
+    // 前回の出来で、絵に出す物の数を1つ変える
+    function nextLevel() {
+      const done = recalls.filter(r => r.kind === "practice" && r.source === "scene" && r.items.length >= 3);
+      const last = done[done.length - 1];
+      if (!last) return LEVEL_START;
+      const q = last.items.flatMap(i => i.q), rate = q.filter(a => a.ok).length / q.length;
+      return clampNum(last.level + (rate >= 0.8 ? 1 : rate < 0.5 ? -1 : 0), LEVEL_MIN, LEVEL_MAX, LEVEL_START);
+    }
+
+    // ---------- 練習タブの案内 ----------
+    function renderPlan() {
+      const p = recallPlan();
+      let html = "";
+      if (p.phase === "base") {
+        html = `<strong>いまは「元の実力」を測る期間です（${p.base.length} / ${BASE_N}回）</strong><br>
+          オレンジカードはいつもどおり続けながら、2週間ほどかけて${BASE_N}回測ります。測るのは1日1回までです。<br>
+          ${p.testedToday ? "✅ 今日の測定は済みました。" : "今日はまだ測っていません。"}`;
+      } else if (p.phase === "ready") {
+        html = p.settling
+          ? `<strong>${p.base.length}回測れました。ただ、まだ慣れで良くなっている途中のようです</strong><br>
+             あと2〜3回測ってから練習を始めると、慣れと練習の効果を分けやすくなります。`
+          : `<strong>元の実力が測れました。「思い出す練習」を始められます</strong><br>
+             これからは練習を毎日、測定は週2回ほどにします。`;
+      } else {
+        html = `<strong>練習を始めて${p.week}週目です</strong><br>
+          思い出す練習：${p.practicedToday ? "✅ 今日は済みました" : "今日はまだです"}<br>
+          測定：${p.testedToday ? "✅ 今日は済みました"
+            : p.testDue ? (p.practicedToday ? "次の練習の前に測ってください" : "今日は測定の日です。<b>練習の前に</b>測ってください")
+            : `次は${p.nextTestIn}日後が目安です`}`;
+      }
+      el("planBody").innerHTML = html;
+      const testFirst = p.phase === "base" ? !p.testedToday
+        : p.phase === "train" ? (p.testDue && !p.testedToday && !p.practicedToday) : p.settling && !p.testedToday;
+      const practiceFirst = !testFirst && ((p.phase === "ready" && !p.settling) || (p.phase === "train" && !p.practicedToday));
+      el("testBtn").className = testFirst ? "" : "secondary";
+      el("practiceBtn").className = practiceFirst ? "" : "secondary";
+      setText("cardRole", p.phase === "train"
+        ? "いまは補助です。1日1セットまで。やらない日があっても構いません。"
+        : "「思い出す練習」を始めるまでは、いつもどおり続けてください。");
+      el("cardOften").style.display = p.phase === "train" ? "none" : "";
+    }
+
+    // ---------- 共通の画面 ----------
+    function rcView(v) {
+      setText("rcStep", v.step ?? "");
+      setText("rcTitle", v.title ?? "");
+      const st = el("rcStage");
+      st.className = "rc-stage " + (v.cls ?? "");
+      st.innerHTML = v.stage ?? "";
+      st.onpointerdown = st.onpointermove = st.onkeydown = null;
+      el("rcBody").innerHTML = v.body ?? "";
+      setText("rcHint", v.hint ?? "");
+      const box = el("rcActions");
+      box.innerHTML = "";
+      (v.actions || []).forEach(a => {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = a.label; b.disabled = !!a.disabled;
+        if (a.secondary) b.className = "secondary";
+        b.onclick = () => { if (Date.now() - rcShownAt > 250) a.fn(); };
+        box.appendChild(b);
+      });
+      rcShownAt = Date.now();
+      showPhase("phRecall");
+      el("phRecall").scrollTop = 0;
+    }
+    function rcEnable(i) { const b = el("rcActions").children[i]; if (b) b.disabled = false; }
+
+    // 枠の中を触った位置（枠の幅と高さをそれぞれ100とする）
+    function stagePoint(e, node) {
+      const r = node.getBoundingClientRect();
+      return { x: clampNum((e.clientX - r.left) / r.width * 100, 0, 100, 50),
+               y: clampNum((e.clientY - r.top) / r.height * 100, 0, 100, 50) };
+    }
+
+    function beginRecall(state) {
+      clearAllTimers();
+      isRunning = true;
+      el("startBtn").disabled = true;
+      primeCueAudio();
+      requestWakeLock();
+      recallRun = state;
+    }
+    function closeRecall() {
+      clearAllTimers();
+      hidePhase("phRecall", true);
+      (recallRun?.urls || []).forEach(u => URL.revokeObjectURL(u));
+      recallRun = null;
+      isRunning = false;
+      el("startBtn").disabled = false;
+      releaseWakeLock();
+    }
+    function abortRecall(e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      if (!recallRun) return;
+      // 測定は途中では比べられないので残さない。練習は、終わった絵のぶんを残す
+      if (recallRun.mode === "test" && recallRun.trials.length
+          && !confirm("ここでやめると、この測定は残りません。やめますか？")) { recallRun.spoiled = true; return; }
+      if (recallRun.mode === "practice" && recallRun.items.length) finishPractice();
+      else closeRecall();
+    }
+
+    function saveRecall(rec) {
+      const r = normalizeRecall({ schema: 17, id: newId(), timestamp: new Date().toISOString(),
+                                  deviceLabel: deviceLabel(), ...rec });
+      if (!r) { alert("記録を作成できませんでした。"); return null; }
+      recalls.push(r);
+      recalls.sort(byTime);
+      persistSessions();
+      refreshDashboard();
+      scheduleSync(1500);
+      return r;
+    }
+
+    function showRecallResult(html) {
+      const box = el("recallResult");
+      box.innerHTML = html;
+      box.style.display = "";
+      box.scrollIntoView({ block: "center" });
+    }
+
+    // ---------- 測定 ----------
+    const SHAPES = [
+      { name: "丸",   draw: '<circle r="7.5"/>' },
+      { name: "四角", draw: '<rect x="-7" y="-7" width="14" height="14"/>' },
+      { name: "三角", draw: '<path d="M0-8.5 8.5 6.5H-8.5Z"/>' }
+    ];
+
+    // 明るさと鮮やかさをそろえた色の輪（OKLCH の L=0.74・C=0.12。全周が画面で出せる範囲に入る）
+    function wheelColor(h) {
+      const a = 0.12 * Math.cos(h * Math.PI / 180), b = 0.12 * Math.sin(h * Math.PI / 180);
+      const l = (0.74 + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+      const m = (0.74 - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+      const s = (0.74 - 0.0894841775 * a - 1.2914855480 * b) ** 3;
+      const c = v => Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.max(0, v) ** (1 / 2.4) - 0.055));
+      return `rgb(${c(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s)},`
+        + `${c(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s)},`
+        + `${c(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)})`;
+    }
+
+    function shapeSvg(i, x, y, fill, scale = 1) {
+      return `<g transform="translate(${x} ${y}) scale(${scale})" ${fill
+        ? `fill="${fill}"` : 'fill="none" stroke="#e7e7e7" stroke-width="1.2"'}>${SHAPES[i].draw}</g>`;
+    }
+
+    function startTest() {
+      if (isRunning || setIndex > 0) return;
+      const p = recallPlan();
+      if (p.testedToday && !confirm("今日はもう測っています。1日に何度も測ると、それ自体が練習になって比べられなくなります。\nもう一度測りますか？")) return;
+      // 色の輪を20等分して1回ずつ出す。日によって色が偏ると、点数がぶれるため
+      const step = 360 / TEST_N, off = rnd(0, step);
+      const queue = shuffled(Array.from({ length: TEST_N }, (_, i) => ({ hue: (i * step + off) % 360 })));
+      const warm = Array.from({ length: TEST_WARM }, () => ({ hue: rnd(0, 360), warm: true }));
+      beginRecall({ mode: "test", queue: warm.concat(queue), trials: [], warmDone: 0, spoiled: false });
+      rcView({
+        step: "測定", title: "3つの形を覚えて、思い出します",
+        body: `<ol class="rc-list"><li>色のついた形が3つ、2秒だけ出ます</li>
+          <li>目を閉じて、見たまま思い浮かべます（4秒）</li>
+          <li>聞かれた形の<b>場所</b>と<b>色</b>を答えます</li></ol>
+          全部で${TEST_N}問、5分ほどです。はじめの${TEST_WARM}問は慣らしで、数えません。`,
+        hint: "正解は出しません。出すと、それ自体が練習になるためです。",
+        actions: [{ label: "はじめる", fn: nextTrial }]
+      });
+    }
+
+    function makeTrial(spec) {
+      const hues = [spec.hue];
+      while (hues.length < 3) {
+        const h = rnd(0, 360);
+        if (hues.every(x => hueDiff(x, h) >= 50)) hues.push(h);
+      }
+      const pos = [];
+      while (pos.length < 3) {
+        const c = { x: rnd(12, 88), y: rnd(12, 88) };
+        if (pos.every(q => Math.hypot(q.x - c.x, q.y - c.y) >= 30)) pos.push(c);
+      }
+      const order = shuffled([0, 1, 2]);      // 先頭が、あとで聞く形
+      return { target: order[0], items: order.map((shape, i) => ({ shape, hue: hues[i], ...pos[i] })) };
+    }
+
+    function trialStep() {
+      const r = recallRun;
+      return r.queue[0].warm ? `慣らし ${r.warmDone + 1} / ${TEST_WARM}` : `測定 ${r.trials.length + 1} / ${TEST_N}`;
+    }
+
+    function nextTrial() {
+      const r = recallRun;
+      if (!r.queue.length) { confirmTest(); return; }
+      r.spoiled = false;
+      r.cur = makeTrial(r.queue[0]);
+      // 説明の行数をどの場面でもそろえる。枠が上下に動くと、場所を思い出しにくい
+      rcView({ step: trialStep(), title: "次の問題です", cls: "field", hint: "枠の中を見ていてください", stage: '<svg viewBox="0 0 100 100"></svg>' });
+      setTimer("rc", setTimeout(() => {
+        rcView({ step: trialStep(), title: "形・色・場所を見てください", cls: "field", hint: "2秒で消えます",
+          stage: `<svg viewBox="0 0 100 100">${r.cur.items.map(i => shapeSvg(i.shape, i.x, i.y, wheelColor(i.hue))).join("")}</svg>` });
+        setTimer("rc", setTimeout(holdTrial, TEST_SHOW_MS));
+      }, 600));
+    }
+
+    function holdTrial() {
+      rcView({ step: trialStep(), title: "目を閉じて、思い浮かべてください", cls: "field dark", stage: '<svg viewBox="0 0 100 100"></svg>',
+        hint: optCueOn() ? "合図が鳴ったら、目を開けてください" : "4秒ほどたったら、目を開けてください" });
+      setTimer("rc", setTimeout(() => { playCue(660); askPlace(); }, TEST_HOLD_MS));
+    }
+
+    function askPlace() {
+      const r = recallRun, name = SHAPES[r.cur.target].name;
+      let at = null;
+      rcView({ step: trialStep(), title: `${name}は、どこにありましたか`, cls: "field answer",
+        stage: '<svg viewBox="0 0 100 100"></svg>', hint: "枠の中を触ってください。置き直せます",
+        actions: [{ label: "決定", disabled: true, fn: () => askColor(at) }] });
+      const st = el("rcStage"), svg = st.firstChild;
+      st.onpointerdown = e => {
+        e.preventDefault();
+        at = stagePoint(e, svg);
+        svg.innerHTML = shapeSvg(r.cur.target, at.x, at.y, null);
+        rcEnable(0);
+      };
+    }
+
+    function askColor(at) {
+      const r = recallRun, i = r.cur.target, rot = rnd(0, 360);   // 毎回回して、輪の位置で覚えられないようにする
+      const seg = [];
+      for (let d = 0; d < 360; d += 5) {
+        const pt = (deg, rad) => `${(rad * Math.cos(deg * Math.PI / 180)).toFixed(2)} ${(rad * Math.sin(deg * Math.PI / 180)).toFixed(2)}`;
+        seg.push(`<path fill="${wheelColor(d + 2.5 - rot)}" d="M${pt(d - 0.3, 49)}A49 49 0 0 1 ${pt(d + 5.3, 49)}L${pt(d + 5.3, 33)}A33 33 0 0 0 ${pt(d - 0.3, 33)}Z"/>`);
+      }
+      let hue = null;
+      rcView({ step: trialStep(), title: `${SHAPES[i].name}は、何色でしたか`, cls: "field answer wheel",
+        stage: `<svg viewBox="-50 -50 100 100" tabindex="0" role="slider" aria-label="色の輪" aria-valuemin="0" aria-valuemax="359">${seg.join("")}<g id="rcPick"></g></svg>`,
+        hint: "輪を触るかなぞって、近い色に合わせてください",
+        actions: [{ label: "決定", disabled: true, fn: () => finishTrial(at, hue) }] });
+      const st = el("rcStage"), svg = st.firstChild;
+      const choose = deg => {
+        hue = ((deg - rot) % 360 + 360) % 360;
+        const a = deg * Math.PI / 180;
+        svg.setAttribute("aria-valuenow", Math.round(hue));
+        el("rcPick").innerHTML = shapeSvg(i, 0, 0, wheelColor(hue), 1.8)
+          + `<circle cx="${41 * Math.cos(a)}" cy="${41 * Math.sin(a)}" r="6" fill="${wheelColor(hue)}" stroke="#111" stroke-width="3.4"/>`
+          + `<circle cx="${41 * Math.cos(a)}" cy="${41 * Math.sin(a)}" r="6" fill="none" stroke="#fff" stroke-width="1.6"/>`;
+        rcEnable(0);
+      };
+      const byPointer = e => {
+        const q = stagePoint(e, svg);
+        if (Math.hypot(q.x - 50, q.y - 50) < 12) return;   // 真ん中では向きが決まらない
+        choose(Math.atan2(q.y - 50, q.x - 50) * 180 / Math.PI);
+      };
+      st.onpointerdown = e => { e.preventDefault(); try { st.setPointerCapture(e.pointerId); } catch (err) {} byPointer(e); };
+      st.onpointermove = e => { if (e.buttons) byPointer(e); };
+      st.onkeydown = e => {
+        const d = { ArrowRight: 3, ArrowUp: 3, ArrowLeft: -3, ArrowDown: -3 }[e.key];
+        if (!d) return;
+        e.preventDefault(); choose((hue === null ? 0 : hue + rot) + d);
+      };
+    }
+
+    function finishTrial(at, hue) {
+      const r = recallRun, spec = r.queue.shift(), t = r.cur.items[0];
+      if (r.spoiled) spec.warm ? r.queue.unshift(spec) : r.queue.push(spec);   // 途中で画面を離れた問題は、もう一度出す
+      else if (spec.warm) r.warmDone++;
+      else {
+        const k = v => Math.round(v * 10) / 10;
+        r.trials.push({ h: k(t.hue), r: k(hue), x: k(t.x), y: k(t.y), px: k(at.x), py: k(at.y) });
+      }
+      nextTrial();
+    }
+
+    // 点数を見てから残すか決めると、良い回だけが残って比べられなくなる。先に決めてもらう
+    function confirmTest() {
+      rcView({ step: "測定", title: "おつかれさまでした",
+        body: "途中で話しかけられたなど、いつもどおりにできなかったときだけ、記録せずに終えてください。",
+        hint: "点数を見る前に決めます。良い回だけを残すと、比べられなくなるためです。",
+        actions: [
+          { label: "記録する", fn: () => {
+            const rec = saveRecall({ kind: "test", trials: recallRun.trials });
+            closeRecall();
+            if (rec) showTestResult(rec);
+          } },
+          { label: "記録せずに終える", secondary: true, fn: closeRecall }
+        ] });
+    }
+
+    function showTestResult(rec) {
+      showRecallResult(`<strong>測定を記録しました</strong>
+        <div class="result-grid">${MEASURES.map(m => `<div class="result-item">
+          <div class="result-item-label">${m.name}</div><div class="result-item-value">${m.fmt(m.get(rec))}</div></div>`).join("")}</div>
+        <div class="muted" style="line-height:1.7;">小さいほど正確です。色は、色の輪を1周360°としたときのずれ、場所は、枠の幅を100%としたときのずれです。
+          1回ごとの上下は大きいので、「記録」タブのグラフで見てください。</div>`);
+    }
+
+    // ---------- 練習の絵 ----------
+    const INK = 'stroke="#2b2b2b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+    const THINGS = [
+      { name: "ボール", draw: c => `<circle r="34" fill="${c}" ${INK}/><path d="M-34 0H34M0-34C-20-14-20 14 0 34M0-34C20-14 20 14 0 34" fill="none" ${INK}/>` },
+      { name: "コップ", draw: c => `<path d="M22-14h10a12 12 0 0 1 0 26H20" fill="none" ${INK}/><path d="M-28-30H24L18 32H-22Z" fill="${c}" ${INK}/>` },
+      { name: "本", draw: c => `<rect x="-28" y="-34" width="56" height="68" rx="3" fill="${c}" ${INK}/><path d="M-18-34V34M-6-18H18M-6-8H18" fill="none" ${INK}/>` },
+      { name: "かさ", draw: c => `<path d="M0-30V26a8 8 0 0 0 16 0" fill="none" ${INK}/><path d="M-38 0A38 34 0 0 1 38 0Q25-8 13 0Q0-8-13 0Q-25-8-38 0Z" fill="${c}" ${INK}/>` },
+      { name: "ぼうし", draw: c => `<path d="M-22 12C-24-34 24-34 22 12Z" fill="${c}" ${INK}/><ellipse cy="14" rx="40" ry="10" fill="${c}" ${INK}/>` },
+      { name: "花", draw: c => `<path d="M0 6V40" ${INK}/>${[0, 72, 144, 216, 288].map(a => `<circle cx="${(17 * Math.sin(a * Math.PI / 180)).toFixed(1)}" cy="${(-10 - 17 * Math.cos(a * Math.PI / 180)).toFixed(1)}" r="13" fill="${c}" ${INK}/>`).join("")}<circle cy="-10" r="9" fill="#3a3a3a"/>` },
+      { name: "車", draw: c => `<path d="M-40 14V-4L-24-6L-14-24H14L24-6L40-2V14Z" fill="${c}" ${INK}/><path d="M-10-17H9L15-6H-16Z" fill="#dfe7ec" ${INK}/><circle cx="-20" cy="16" r="9" fill="#3a3a3a"/><circle cx="21" cy="16" r="9" fill="#3a3a3a"/>` },
+      { name: "家", draw: c => `<path d="M-36-4L0-36L36-4H27V32H-27V-4Z" fill="${c}" ${INK}/><rect x="-8" y="8" width="16" height="24" fill="#3a3a3a"/>` },
+      { name: "魚", draw: c => `<path d="M16 0L38-18V18Z" fill="${c}" ${INK}/><ellipse cx="-8" rx="30" ry="20" fill="${c}" ${INK}/><circle cx="-24" cy="-5" r="3.5" fill="#2b2b2b"/>` },
+      { name: "風船", draw: c => `<path d="M0 18Q8 28 0 40" fill="none" ${INK}/><ellipse cy="-10" rx="24" ry="28" fill="${c}" ${INK}/>` },
+      { name: "かばん", draw: c => `<path d="M-14-14V-22a14 12 0 0 1 28 0V-14" fill="none" ${INK}/><rect x="-34" y="-14" width="68" height="44" rx="6" fill="${c}" ${INK}/><path d="M-34 4H34" ${INK}/>` },
+      { name: "星", draw: c => `<path d="M0-36L10-12L36-11L16 6L23 32L0 17L-23 32L-16 6L-36-11L-10-12Z" fill="${c}" ${INK}/>` },
+      { name: "ヨット", draw: c => `<path d="M-4-36V14H-32Z" fill="${c}" ${INK}/><path d="M4-26V14H28Z" fill="${c}" ${INK}/><path d="M-36 20H36L24 34H-24Z" fill="#6b5b4b" ${INK}/>` },
+      { name: "かぎ", draw: c => `<path d="M-6-5H36V6H30V16H22V6H16V12H8V6H-6Z" fill="${c}" ${INK}/><circle cx="-20" r="18" fill="${c}" ${INK}/><circle cx="-22" r="6" fill="#3a3a3a"/>` }
+    ];
+    const PAINTS = [
+      { name: "赤", c: "#e53935" }, { name: "オレンジ", c: "#fb8c00" }, { name: "黄", c: "#fdd835" }, { name: "緑", c: "#2e9e44" },
+      { name: "青", c: "#1e6fd9" }, { name: "紫", c: "#8e44ad" }, { name: "ピンク", c: "#f7a1c4" }, { name: "白", c: "#ffffff" }
+    ];
+    const BACKDROPS = [
+      '<rect width="400" height="300" fill="#ddd8cc"/><rect y="205" width="400" height="95" fill="#bfae93"/>',
+      '<rect width="400" height="300" fill="#c9e2f0"/><path d="M0 190Q110 140 220 185T400 170V300H0Z" fill="#b4cfa4"/>',
+      '<rect width="400" height="300" fill="#d5e8f1"/><rect y="120" width="400" height="80" fill="#9fc3d6"/><path d="M0 200Q200 182 400 200V300H0Z" fill="#e7dab6"/>'
+    ];
+
+    // 物の種類を level 個。1〜2種類だけ、同じ物を2〜4個置く。マスは横4×縦3
+    function makeScene(level) {
+      const cells = shuffled(Array.from({ length: 12 }, (_, i) => i)), paints = shuffled(PAINTS);
+      const kinds = shuffled(THINGS).slice(0, level).map((t, i) => ({ thing: t, paint: paints[i], n: 1, at: [] }));
+      let spare = 12 - level;
+      kinds.slice(0, level >= 6 ? 2 : 1).forEach(k => {
+        const extra = Math.min(spare, 1 + Math.floor(Math.random() * 3));
+        k.n += extra; spare -= extra;
+      });
+      kinds.forEach(k => { for (let i = 0; i < k.n; i++) {
+        const c = cells.pop();
+        k.at.push({ x: (c % 4) * 100 + 50 + rnd(-8, 8), y: Math.floor(c / 4) * 100 + 50 + rnd(-8, 8) });
+      } });
+      const many = kinds.filter(k => k.n > 1), single = shuffled(kinds.filter(k => k.n === 1));
+      // 数はたいてい複数ある物で聞く。たまに1つの物でも聞く（残りで色と場所を聞けるときだけ）
+      const countOf = (single.length >= 3 && Math.random() < 0.25) ? single.pop() : pickOne(many);
+      const place = single.pop();
+      const colorOf = pickOne(kinds.filter(k => k !== countOf && k !== place));
+      const others = shuffled(kinds.filter(k => k !== colorOf).map(k => k.paint)
+        .concat(paints.slice(level))).slice(0, 3);
+      return { backdrop: pickOne(BACKDROPS), kinds, countOf, place, colorOf, colors: shuffled([colorOf.paint, ...others]) };
+    }
+
+    function sceneSvg(sc, extra = "", withThings = true) {
+      const things = withThings ? sc.kinds.flatMap(k => k.at.map(p => ({ ...p, k }))).sort((a, b) => a.y - b.y)
+        .map(o => `<g transform="translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) scale(0.95)">${o.k.thing.draw(o.k.paint.c)}</g>`).join("") : "";
+      return `<svg viewBox="0 0 400 300">${sc.backdrop}${things}${extra}</svg>`;
+    }
+
+    // ---------- 思い出す練習 ----------
+    function okToPractice() {
+      const p = recallPlan();
+      if (p.phase !== "base") return true;
+      return confirm(`練習の前の測定が、まだ${p.base.length}回です（目安は${BASE_N}回）。\n`
+        + "先に練習を始めると、元の実力が分からなくなり、良くなったかどうかを判定できません。\nそれでも始めますか？");
+    }
+
+    function startPractice() {
+      if (isRunning || setIndex > 0 || !okToPractice()) return;
+      introPractice({ source: "scene", level: nextLevel(), total: PRACTICE_N });
+    }
+
+    function pickPhotos() {
+      if (isRunning || setIndex > 0 || !okToPractice()) return;
+      el("photoFile").click();
+    }
+
+    async function startPhotoPractice(files) {
+      const urls = [];
+      for (const f of shuffled([...files]).slice(0, PRACTICE_N)) {
+        const u = URL.createObjectURL(f), img = new Image();
+        img.src = u;
+        try { await img.decode(); urls.push(u); } catch (e) { URL.revokeObjectURL(u); }
+      }
+      if (!urls.length) { alert("写真を開けませんでした。別の写真を選んでください。"); return; }
+      if (isRunning) { urls.forEach(u => URL.revokeObjectURL(u)); return; }
+      introPractice({ source: "photo", level: LEVEL_START, total: urls.length, urls });
+    }
+
+    function introPractice(opt) {
+      beginRecall({ mode: "practice", items: [], ...opt });
+      rcView({
+        step: "思い出す練習", title: "見て、閉じて、答え合わせ",
+        body: `<ol class="rc-list"><li>${opt.source === "photo" ? "写真" : "絵"}を${LOOK_SEC}秒見ます</li>
+          <li>目を閉じて、${CLOSE_SEC}秒思い浮かべます</li><li>答えてから、もう一度見くらべます</li></ol>
+          これを${opt.total}枚くり返します。${opt.source === "scene" ? `今日の絵に出る物は${opt.level}種類です。` : "写真は、保存も送信もしません。"}`,
+        hint: "はっきり見えなくても大丈夫です。見えたところから答えてください。",
+        actions: [{ label: "はじめる", fn: nextPicture }]
+      });
+    }
+
+    function picStep() { return `思い出す練習 ${recallRun.items.length + 1} / ${recallRun.total}`; }
+    function picHtml(extra) {
+      const r = recallRun;
+      return r.source === "photo" ? `<img src="${r.urls[r.items.length]}" alt="選んだ写真">` : sceneSvg(r.scene, extra);
+    }
+
+    function nextPicture() {
+      const r = recallRun;
+      if (r.source === "scene") r.scene = makeScene(r.level);
+      rcView({ step: picStep(), title: `よく見てください（${LOOK_SEC}秒）`, cls: "scene", stage: picHtml(),
+        hint: "何があるか。それぞれの色、場所、数を見ておきます" });
+      const deadline = Date.now() + LOOK_SEC * 1000;
+      setTimer("rcTick", setInterval(() => {
+        setText("rcTitle", `よく見てください（${Math.max(0, Math.ceil((deadline - Date.now()) / 1000))}秒）`);
+      }, 200));
+      setTimer("rc", setTimeout(() => { clearTimer("rcTick"); playCue(880); closeEyes(); }, LOOK_SEC * 1000));
+    }
+
+    function closeEyes() {
+      const r = recallRun, from = Date.now();
+      const open = () => { clearTimer("rc"); r.closeSec = Math.round((Date.now() - from) / 1000); askVivid(); };
+      rcView({ step: picStep(), title: "目を閉じて、思い浮かべてください", cls: "scene dark",
+        hint: "端から順に、何が、どこに、何色で、いくつあったかをたどります。"
+          + (optCueOn() ? `${CLOSE_SEC}秒たつと合図が鳴ります` : `${CLOSE_SEC}秒ほどたったら、目を開けてください`),
+        actions: [{ label: "もう答える", secondary: true, fn: open }] });
+      setTimer("rc", setTimeout(() => { playCue(660); open(); }, CLOSE_SEC * 1000));
+    }
+
+    const VIVID = [[5, "実物を見ているようにはっきり"], [4, "だいたいはっきり"], [3, "ほどほど"], [2, "ぼんやり"], [1, "見えない（言葉で覚えているだけ）"]];
+
+    // 答え合わせのあとに聞くと、合っていたかどうかに引きずられる。先に聞く
+    function askVivid() {
+      recallRun.ans = {};
+      rcView({ step: picStep(), title: "どのくらい見えていましたか",
+        body: `<div class="seg rc-col">${VIVID.map(([v, t]) => `<button type="button" data-v="${v}">${v}　${t}</button>`).join("")}</div>` });
+      onPick(v => { recallRun.vivid = Number(v); recallRun.source === "photo" ? askPhoto() : askThingColor(); });
+    }
+
+    // rcBody の中の選択肢（data-v）を押したら進む
+    function onPick(fn) {
+      el("rcBody").querySelectorAll("[data-v]").forEach(b => {
+        b.onclick = () => { if (Date.now() - rcShownAt > 250) fn(b.dataset.v); };
+      });
+    }
+
+    function askThingColor() {
+      const sc = recallRun.scene;
+      rcView({ step: picStep(), title: `${sc.colorOf.thing.name}は、何色でしたか`,
+        body: `<div class="rc-colors">${sc.colors.map(p => `<button type="button" class="color-option-compact" data-v="${p.name}">
+          <div class="color-swatch-small" style="background:${p.c}"></div>${p.name}</button>`).join("")}</div>` });
+      onPick(v => { recallRun.ans.color = v; askThingPlace(); });
+    }
+
+    function askThingPlace() {
+      const sc = recallRun.scene, name = sc.place.thing.name;
+      let at = null;
+      rcView({ step: picStep(), title: `${name}は、どこにありましたか`, cls: "scene answer", stage: sceneSvg(sc, "", false),
+        hint: "絵の中を触ってください。だいたいの場所で構いません",
+        actions: [{ label: "決定", disabled: true, fn: () => { recallRun.ans.at = at; askThingCount(); } }] });
+      const st = el("rcStage"), svg = st.firstChild;
+      const dot = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      svg.appendChild(dot);
+      st.onpointerdown = e => {
+        e.preventDefault();
+        const q = stagePoint(e, svg);
+        at = { x: q.x * 4, y: q.y * 3 };
+        dot.innerHTML = tapMark(at);
+        rcEnable(0);
+      };
+    }
+    function tapMark(p) {
+      return `<circle cx="${p.x}" cy="${p.y}" r="15" fill="none" stroke="#fff" stroke-width="7"/><circle cx="${p.x}" cy="${p.y}" r="15" fill="none" stroke="#111" stroke-width="3"/>`;
+    }
+
+    function askThingCount() {
+      const sc = recallRun.scene;
+      rcView({ step: picStep(), title: `${sc.countOf.thing.name}は、いくつありましたか`,
+        body: `<div class="seg">${[1, 2, 3, 4].map(n => `<button type="button" data-v="${n}">${n}</button>`).join("")}</div>` });
+      onPick(v => { recallRun.ans.count = Number(v); revealScene(); });
+    }
+
+    const PLACE_OK = 60;   // 絵の幅400に対して。マス1つ（100）より少し狭い
+
+    function revealScene() {
+      const r = recallRun, sc = r.scene, a = r.ans, p = sc.place.at[0];
+      const q = [
+        { t: "color", ok: a.color === sc.colorOf.paint.name, text: `${sc.colorOf.thing.name}の色：${sc.colorOf.paint.name}`, mine: a.color },
+        { t: "pos", ok: Math.hypot(p.x - a.at.x, p.y - a.at.y) <= PLACE_OK, text: `${sc.place.thing.name}の場所`, mine: "丸い印" },
+        { t: "count", ok: a.count === sc.countOf.n, text: `${sc.countOf.thing.name}の数：${sc.countOf.n}`, mine: a.count }
+      ];
+      rcView({ step: picStep(), title: `${q.filter(x => x.ok).length} / 3 合っていました`, cls: "scene", stage: picHtml(tapMark(a.at)),
+        body: `<ul class="rc-marks">${q.map(x => `<li><b class="${x.ok ? "ok" : "ng"}">${x.ok ? "○" : "×"}</b>${x.text}${x.ok ? "" : `<span class="muted">（あなたの答え：${x.mine}）</span>`}</li>`).join("")}</ul>`,
+        hint: "思い浮かべた絵と、どこがちがうかを見てください",
+        actions: [nextAction(() => q.map(({ t, ok }) => ({ t, ok })))] });
+    }
+
+    function nextAction(getQ) {
+      const r = recallRun, last = r.items.length + 1 >= r.total;
+      return { label: last ? "終わる" : "次へ", fn: () => {
+        r.items.push({ vivid: r.vivid, closeSec: r.closeSec, q: getQ() });
+        if (last) finishPractice(); else nextPicture();
+      } };
+    }
+
+    // 写真はアプリに正解が分からないので、自分で丸をつけてもらう
+    const PHOTO_Q = [["color", "色", "目立つ物を1つ選び、その色を答える"], ["pos", "場所", "その左右や上下に何があったかを答える"], ["count", "数", "人・窓・皿など、同じ物の数を答える"]];
+    function askPhoto() {
+      rcView({ step: picStep(), title: "3つの答えを決めてください",
+        body: `<ol class="rc-list">${PHOTO_Q.map(([, n, d]) => `<li><b>${n}</b>：${d}</li>`).join("")}</ol>`,
+        hint: "声に出すか、書いておくと、あとで直したくなりません",
+        actions: [{ label: "写真を見る", fn: revealPhoto }] });
+    }
+    function revealPhoto() {
+      const r = recallRun, got = {};
+      const act = nextAction(() => PHOTO_Q.map(([t]) => ({ t, ok: got[t] === "1" })));
+      rcView({ step: picStep(), title: "答え合わせ", cls: "scene", stage: picHtml(),
+        body: PHOTO_Q.map(([t, n]) => `<div class="rc-self"><span>${n}</span><div class="seg" data-q="${t}">
+          <button type="button" data-v="1">○ 合っていた</button><button type="button" data-v="0">× ちがった</button></div></div>`).join(""),
+        actions: [{ ...act, disabled: true }] });
+      el("rcBody").querySelectorAll("[data-q] button").forEach(b => {
+        b.onclick = () => {
+          const box = b.parentNode;
+          got[box.dataset.q] = b.dataset.v;
+          box.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+          if (Object.keys(got).length === PHOTO_Q.length) rcEnable(0);
+        };
+      });
+    }
+
+    function finishPractice() {
+      const r = recallRun;
+      const rec = saveRecall({ kind: "practice", source: r.source, level: r.level, items: r.items });
+      closeRecall();
+      if (!rec) return;
+      const q = rec.items.flatMap(i => i.q), ok = q.filter(a => a.ok).length;
+      const next = nextLevel();
+      showRecallResult(`<strong>思い出す練習を記録しました（${rec.items.length}枚）</strong>
+        <div class="result-grid">
+          <div class="result-item"><div class="result-item-label">合っていた数</div><div class="result-item-value">${ok} / ${q.length}</div></div>
+          <div class="result-item"><div class="result-item-label">見え方の平均（1〜5）</div><div class="result-item-value">${avg(rec.items.map(i => i.vivid)).toFixed(1)}</div></div>
+        </div>
+        <div class="muted" style="line-height:1.7;">${rec.source === "scene"
+          ? (next > rec.level ? `よくできています。次は${next}種類に増やします。`
+            : next < rec.level ? `次は${next}種類に減らします。` : `次も${next}種類です。`) + "合った数に合わせて難しさが変わるので、点数そのものは上達の目安になりません。"
+          : "自分で丸をつけた回なので、難しさの調整には使いません。"}</div>`);
+    }
+
+    function restartRecall() {
+      if (isRunning) return;
+      if (!confirm("測定からやり直します。いままでの測定と練習は残りますが、グラフと判定には使わなくなります。続けますか？")) return;
+      saveRecall({ kind: "restart" });
+      el("recallResult").style.display = "none";
+      alert("やり直しました。練習タブから、また測定を始めてください。");
+    }
+
+    function wireRecall() {
+      el("photoFile").onchange = function () {
+        const files = [...this.files];
+        this.value = "";
+        if (files.length) startPhotoPractice(files);
+      };
+    }
+
+    // ---------- 記録タブ：練習の前とあと ----------
+    function renderRecallCard() {
+      const p = recallPlan(), box = el("recallBox");
+      if (!p.tests.length) {
+        box.innerHTML = `<div class="nodata">まだ測定がありません。練習タブの「測定する」から始められます。</div>`;
+        return;
+      }
+      let html = `<p class="muted" style="margin:0 0 0.75rem;line-height:1.7;font-size:0.85rem;">小さいほど正確です。${
+        p.base.length >= BASE_N ? "帯は、練習の前のばらつきの範囲（平均±標準偏差の2倍）です。" : ""}</p>`;
+      MEASURES.forEach(m => { html += recallChart(p, m) + recallVerdict(p, m); });
+      const used = p.base.slice(-BASE_N).concat(p.post);
+      if (new Set(used.map(t => t.deviceLabel)).size > 1) {
+        html += `<div class="cond-warn" style="margin:0.75rem 0 0;">測った端末が混ざっています。画面の色や大きさが変わるとずれ方も変わるので、同じ端末で測ってください。</div>`;
+      }
+      html += recallAdvice(p);
+      html += `<details class="rc-table"><summary>数字で見る</summary><div style="overflow-x:auto;"><table class="xtab"><thead><tr><th>日付</th><th>時期</th>${
+        MEASURES.map(m => `<th>${m.name}</th>`).join("")}</tr></thead><tbody>${
+        [...p.tests].reverse().map(t => `<tr><th>${shortDate(t)}</th><td>${p.start && t.timestamp >= p.start ? "練習開始後" : "練習前"}</td>${
+          MEASURES.map(m => `<td>${m.fmt(m.get(t))}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`;
+      box.innerHTML = html;
+      box.querySelectorAll(".rc-chart").forEach(wireRecallChart);
+    }
+
+    function shortDate(t) { return new Date(t.timestamp).toLocaleDateString("ja-JP", { month: "numeric", day: "numeric" }); }
+
+    const CH = { w: 340, h: 170, l: 34, r: 12, t: 24, b: 22 };
+
+    function recallChart(p, m) {
+      const tests = p.tests.slice(-40), v = tests.map(m.get), j = judgeRecall(p, m);
+      const top = Math.max(...v, j ? j.mean + 2 * j.sd : 0);
+      const unit = [2, 5, 10, 20, 30, 45, 60].find(u => top / u <= 4) || 60, max = Math.ceil(top / unit) * unit || unit;
+      const X = i => CH.l + 8 + (CH.w - CH.l - CH.r - 16) * (tests.length > 1 ? i / (tests.length - 1) : 0.5);
+      const Y = y => CH.t + (CH.h - CH.t - CH.b) * (1 - Math.max(0, y) / max);
+      const x2 = CH.w - CH.r;
+      let g = "";
+      for (let y = 0; y <= max; y += unit) {
+        g += `<line x1="${CH.l}" x2="${x2}" y1="${Y(y)}" y2="${Y(y)}" stroke="#2a2f3a"/><text x="${CH.l - 5}" y="${Y(y) + 3.5}" text-anchor="end">${y}</text>`;
+      }
+      if (j) {
+        const lo = Y(j.mean - 2 * j.sd), hi = Y(j.mean + 2 * j.sd);
+        g += `<rect x="${CH.l}" y="${hi}" width="${x2 - CH.l}" height="${lo - hi}" fill="#a8b0bf" fill-opacity="0.13"/>
+          <line x1="${CH.l}" x2="${x2}" y1="${Y(j.mean)}" y2="${Y(j.mean)}" stroke="#a8b0bf" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+      }
+      const k = p.start ? tests.findIndex(t => t.timestamp >= p.start) : -1;
+      if (k > 0) {
+        const x = (X(k - 1) + X(k)) / 2, right = x > CH.w * 0.7;
+        g += `<line x1="${x}" x2="${x}" y1="${CH.t - 8}" y2="${CH.h - CH.b}" stroke="#6d7688"/>
+          <text x="${x + (right ? -4 : 4)}" y="${CH.t - 10}" text-anchor="${right ? "end" : "start"}">練習開始</text>`;
+      }
+      g += `<polyline points="${v.map((y, i) => `${X(i)},${Y(y)}`).join(" ")}" fill="none" stroke="#ff9800" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+      g += v.map((y, i) => `<circle cx="${X(i)}" cy="${Y(y)}" r="4" fill="#ff9800" stroke="#171a21" stroke-width="2"/>`).join("");
+      g += `<text x="${X(0)}" y="${CH.h - 6}" text-anchor="${tests.length > 1 ? "start" : "middle"}">${shortDate(tests[0])}</text>`;
+      if (tests.length > 1) g += `<text x="${X(tests.length - 1)}" y="${CH.h - 6}" text-anchor="end">${shortDate(tests[tests.length - 1])}</text>`;
+      const data = tests.map((t, i) => ({ x: X(i), y: Y(v[i]), t: `${shortDate(t)}　${m.fmt(v[i])}` }));
+      return `<div class="rc-chart-t">${m.name}${j ? `<span class="muted">　練習前の平均 ${m.fmt(j.mean)}（点線）</span>` : ""}</div>
+        <div class="rc-chart" data-pts='${JSON.stringify(data)}'><svg viewBox="0 0 ${CH.w} ${CH.h}" role="img" aria-label="${m.name}の推移">${g}<circle class="rc-hot" r="7" fill="none" stroke="#e7e7e7" stroke-width="1.5" visibility="hidden"/></svg><div class="rc-tip"></div></div>`;
+    }
+
+    // 触れたところに一番近い測定の日付と値を出す
+    function wireRecallChart(box) {
+      const pts = JSON.parse(box.dataset.pts), svg = box.querySelector("svg"), hot = box.querySelector(".rc-hot"), tip = box.querySelector(".rc-tip");
+      const show = e => {
+        const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * CH.w;
+        const p = pts.reduce((a, b) => Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a);
+        hot.setAttribute("cx", p.x); hot.setAttribute("cy", p.y); hot.setAttribute("visibility", "visible");
+        tip.textContent = p.t; tip.style.display = "block";
+        tip.style.left = clampNum(p.x / CH.w * 100, 16, 84, 50) + "%";
+        tip.style.top = p.y / CH.h * 100 + "%";
+        tip.classList.toggle("below", p.y < 60);
+      };
+      const hide = () => { hot.setAttribute("visibility", "hidden"); tip.style.display = "none"; };
+      box.onpointermove = show; box.onpointerdown = show; box.onpointerleave = hide;
+    }
+
+    function recallVerdict(p, m) {
+      const j = judgeRecall(p, m);
+      if (!j || !j.level) return "";
+      const head = `直近${RECENT_N}回は${m.fmt(j.recent)}（練習前は${m.fmt(j.mean)}）。`;
+      return `<div class="rc-verdict">${head}<strong>${{
+        clear: "練習前のばらつきを超えて、はっきり良くなっています。",
+        likely: "良くなっていそうです。ただし、たまたまでも1割ほどはこうなります。",
+        same: "まだ、いつものばらつきの範囲です。",
+        worse: "練習前より大きくずれています。"
+      }[j.level]}</strong></div>`;
+    }
+
+    function recallAdvice(p) {
+      const note = t => `<div class="callout">${t}</div>`;
+      if (!p.start) {
+        return p.base.length < BASE_N ? note(`練習を始める前に、あと${BASE_N - p.base.length}回測ります。`)
+          : p.settling ? note("まだ慣れで良くなっている途中のようです。あと2〜3回測ってから練習を始めるのがおすすめです。") : "";
+      }
+      if (p.base.length < BASE_N) {
+        return note(`練習を始める前の測定が${p.base.length}回だけなので、良くなったかどうかは判定できません。
+          判定したいときは、設定タブの「測定からやり直す」を使ってください。`);
+      }
+      if (p.post.length < RECENT_N) return note(`練習を始めてからの測定が、あと${RECENT_N - p.post.length}回たまると比べられます。`);
+      const lv = MEASURES.map(m => judgeRecall(p, m).level), weeks = dayDiff(new Date(p.start), new Date()) / 7;
+      if (weeks < JUDGE_WEEKS) return note(`まだ途中経過です。続けるかどうかは、練習を始めて${JUDGE_WEEKS}週たってから決めてください。`);
+      if (lv.includes("clear")) return note("この練習を続ける理由になります。良くなったのは「正確に思い出す力」で、「鮮明に見える力」かどうかは分かりません。");
+      if (weeks < STOP_WEEKS) return note(`まだはっきりしません。${STOP_WEEKS}週までは続けて様子を見てください。`);
+      return note(`${STOP_WEEKS}週続けても、はっきりした変化は出ていません。この練習を続けるより、覚えたい内容そのものを練習するほうが近道かもしれません。`);
+    }
+
+    // ---------- 分析タブ：見え方と正しさ ----------
+    function renderVividTable() {
+      const items = recalls.filter(r => r.kind === "practice" && r.source === "scene").flatMap(r => r.items);
+      const rows = [["4〜5（はっきり）", i => i.vivid >= 4], ["3（ほどほど）", i => i.vivid === 3], ["1〜2（ぼんやり・見えない）", i => i.vivid <= 2]];
+      const cell = list => {
+        const q = list.flatMap(i => i.q), ok = q.filter(a => a.ok).length;
+        return list.length < MIN_N_CELL ? `<td class="dim">— <span style="font-size:0.75rem;">(${list.length}枚)</span></td>`
+          : `<td>${Math.round(ok / q.length * 100)}% <span style="font-size:0.75rem;color:var(--muted);">(${ok}/${q.length}問・${list.length}枚)</span></td>`;
+      };
+      el("xVivid").innerHTML = `<table class="xtab"><thead><tr><th>見え方</th><th>合っていた割合</th></tr></thead><tbody>${
+        rows.map(([l, f]) => `<tr><th>${l}</th>${cell(items.filter(f))}</tr>`).join("")}</tbody></table>`;
+    }
+
+    // =====================================================================
     // 集計と分析
     //   原則：件数が足りないうちは数字を出さず「まだ判断できません」と書く。
     //   派生値は保存せず、毎回 taps から計算する。
@@ -2736,7 +3700,7 @@
         return d.getTime() === today.getTime();
       }).length);
       setText("totalCount", all.length);
-      const st = calcStreakStats(all.concat(legacySessions));
+      const st = calcStreakStats(all.concat(legacySessions, recalls));   // 測定や練習だけの日も1日と数える
       setText("consecutiveDays", st.consecutive);
       setText("trainingDays", st.uniqueDays);
 
@@ -2752,6 +3716,8 @@
       updateRecentTable();
       updatePosHoldChart();
       updateLegacyBox();
+      renderPlan();
+      renderRecallCard();
     }
 
     function calcStreakStats(list) {
@@ -2855,6 +3821,7 @@
 
     // ---------- 分析タブ ----------
     function refreshAnalysis() {
+      renderVividTable();
       const all = sessions;
       const main = mainTrials(all);
 
@@ -3133,15 +4100,17 @@
           reader.onload = ev => {
             try {
               const data = JSON.parse(ev.target.result);
-              const raw = Array.isArray(data) ? data : data?.sessions;
-              if (!Array.isArray(raw)) { alert("このファイルには記録が入っていません。"); return; }
+              const raw = Array.isArray(data) ? data
+                : (data?.sessions || data?.recalls) ? [].concat(data.sessions || [], data.recalls || []) : null;
+              if (!raw) { alert("このファイルには記録が入っていません。"); return; }
               pullFromStorage();
-              const before = sessions.length + legacySessions.length;
+              const count = () => sessions.length + legacySessions.length + recalls.length;
+              const before = count();
               importRecords(raw.map(normalizeAny).filter(Boolean));   // 手動の読み込みは「戻したい」意思表示
               persistSessions();
               refreshDashboard();
               scheduleSync(500);
-              const after = sessions.length + legacySessions.length;
+              const after = count();
               alert(`読み込みました。${after - before}件を追加して、合計${after}件です。`);
             } catch (err) { alert("このJSONを読み取れませんでした。"); }
           };
@@ -3165,10 +4134,10 @@
 
     // ===== バックアップ =====
     function handleBackupClick() {
-      const all = sessions.concat(legacySessions);
+      const all = sessions.concat(legacySessions, recalls);
       if (!all.length) { alert("⚠ バックアップするデータがありません。"); return; }
       const data = { appVersion: "v" + APP_VERSION, schema: FILE_SCHEMA, exportDate: new Date().toISOString(),
-                     totalSessions: all.length, sessions: all };
+                     totalSessions: all.length, sessions: sessions.concat(legacySessions), recalls };
       const filename = `orange-card-backup-${localDateKey(new Date())}.json`;
       try {
         const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -3182,15 +4151,16 @@
 
     function handleDeleteClick() {
       pullFromStorage();
-      const all = sessions.concat(legacySessions);
+      const all = sessions.concat(legacySessions, recalls);
       const msg = driveEnabled()
         ? `すべての記録（${all.length}件）を削除します。取り消せません。\n同期している端末からも削除されます。続けますか？`
         : `すべての記録（${all.length}件）を削除します。取り消せません。続けますか？`;
       if (!confirm(msg)) return;
       addTombstones(all.map(s => s.id));
-      sessions = []; legacySessions = [];
+      sessions = []; legacySessions = []; recalls = [];
       localStorage.removeItem(KEY_V16);
       localStorage.removeItem(KEY_V15);
+      localStorage.removeItem(KEY_RECALL);
       localStorage.removeItem(KEY_RESTORED);
       refreshDashboard();
       if (driveEnabled()) {
@@ -3432,6 +4402,7 @@
         // 相手側で消された記録も引き継ぐ
         let remoteDeleted = Array.isArray(remote?.deletedIds) ? remote.deletedIds : [];
         let incoming = (Array.isArray(raw) ? raw : []).map(normalizeAny).filter(Boolean);
+        if (Array.isArray(remote?.recalls)) incoming = incoming.concat(remote.recalls.map(normalizeRecall).filter(Boolean));
 
         // v15 までのファイルも読む（引き継ぎ用）。こちらには書き戻さない
         let legacyFound = 0;
@@ -3458,12 +4429,13 @@
           appVersion: "v" + APP_VERSION,
           schema: FILE_SCHEMA,
           exportDate: new Date().toISOString(),
-          totalSessions: payload.length,
+          totalSessions: payload.length + recalls.length,
           sessions: payload,
+          recalls,
           deletedIds: [...deletedIds]
         });
         localStorage.setItem("ocLastSync", new Date().toISOString());
-        setDriveStatus("同期しました（" + payload.length + "件・" + new Date().toLocaleTimeString("ja-JP") + "）"
+        setDriveStatus("同期しました（" + (payload.length + recalls.length) + "件・" + new Date().toLocaleTimeString("ja-JP") + "）"
           + (legacyFound ? " ／ 旧版のファイルから" + legacyFound + "件を引き継ぎました" : ""), "ok");
         return true;
       } catch (e) {
